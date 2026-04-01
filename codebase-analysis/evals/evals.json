@@ -1,0 +1,23 @@
+{
+  "skill_name": "codebase-analysis",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Give me a general business overview of the project at C:\\Users\\sshub\\OneDrive\\Projects\\ReportManager. I want to understand what it does, who uses it, what the main workflows are from an admin and user perspective. Don't read any docs — only from the source code.",
+      "expected_output": "A codebase-analysis-general.md that reads like a business analyst wrote it. Should cover: what the system does in plain English, user roles/personas, core workflows as user-facing step-by-step walkthroughs, admin perspective, new user onboarding, business rules, integrations, and what's not yet built. Should NOT contain technical jargon, file paths, or implementation details.",
+      "files": []
+    },
+    {
+      "id": 2,
+      "prompt": "I'm a new developer joining the team that built C:\\Users\\sshub\\OneDrive\\Projects\\ReportManager. Give me a deep technical breakdown of the codebase — every file, how it all works, architecture, and how I can start contributing. Source code only, no docs.",
+      "expected_output": "A codebase-analysis-technical.md written for a new developer. Should cover: annotated repo structure, tech stack table, entry point bootstrap sequence, end-to-end request trace, every module broken down file-by-file, complexity heatmap from file_stats.py, data models, API surface, env vars, architecture diagram+flaws+suggestions, code style observations, per-file issues log, and a contributor guide.",
+      "files": []
+    },
+    {
+      "id": 3,
+      "prompt": "Audit the codebase at C:\\Users\\sshub\\OneDrive\\Projects\\ReportManager. I want to know every issue — security, tech debt, architecture problems, incomplete code, operational risks. Read source code only.",
+      "expected_output": "A codebase-analysis-audit.md that leads with problems. Should have: issue count table by severity, critical issues with CRIT-N IDs, security vulnerabilities with SEC-N IDs, architecture issues with ARCH-N IDs, file complexity heatmap, stub/unimplemented code table, testing gaps, operational risks, and a prioritized P0-P3 action plan table.",
+      "files": []
+    }
+  ]
+}
