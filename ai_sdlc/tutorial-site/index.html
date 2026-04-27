@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI SDLC — Introduction</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<button class="mobile-menu-btn" aria-label="Open menu" onclick="document.getElementById('sidebar').classList.toggle('open')">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+</button>
+
+<div class="site-layout">
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+      <a href="index.html"><span class="brand-mark">AI SDLC</span></a>
+      <span class="brand-sub">Tutorial</span>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-section-label">Getting Oriented</div>
+      <ul class="sidebar-nav">
+        <li><a href="index.html" class="active">Introduction</a></li>
+        <li><a href="getting-started.html">Getting Started</a></li>
+      </ul>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-section-label">Foundation</div>
+      <ul class="sidebar-nav">
+        <li><a href="principles.html">Principles</a></li>
+        <li><a href="modes.html">Three Modes</a></li>
+        <li><a href="pipeline.html">The Pipeline</a></li>
+      </ul>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-section-label">Reference</div>
+      <ul class="sidebar-nav">
+        <li><a href="skills.html">Skills Catalog</a></li>
+        <li><a href="vault.html">Thin Vault</a></li>
+        <li><a href="graphify.html">Graphify</a></li>
+        <li><a href="patterns.html">Patterns</a></li>
+      </ul>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-section-label">In Practice</div>
+      <ul class="sidebar-nav">
+        <li><a href="examples.html">Worked Examples</a></li>
+        <li><a href="anti-patterns.html">Anti-patterns &amp; FAQ</a></li>
+      </ul>
+    </div>
+  </aside>
+  <div class="sidebar-overlay" onclick="document.getElementById('sidebar').classList.remove('open')"></div>
+
+  <main class="content">
+    <article class="page">
+
+      <header class="hero">
+        <span class="hero-eyebrow">A Spec-Driven SDLC for AI</span>
+        <h1>Treat the AI like a pair programmer, not a magic wand.</h1>
+        <p class="lede">A hybrid pipeline that keeps AI implementers grounded — risk-first slicing, adversarial review, real-world validation, and a thin vault that carries only what code can't.</p>
+      </header>
+
+      <h2>What is this?</h2>
+
+      <p>The AI SDLC is a set of <strong>20 drop-in Claude Code skills</strong> that encode a specific theory of how AI should build software. The theory has five principles, three project modes, and a per-slice rhythm that produces working code plus a small, durable memory of <em>why</em> it was built that way.</p>
+
+      <p>It's designed around the failure modes of using AI for serious engineering: hallucinated context, spec rot, yes-man echo chambers, and context-window bloat. Each failure mode gets a specific counter-discipline: a <strong>thin vault</strong> for memory, a <strong>separate Critic agent</strong> for review, a <strong>shippability catalog</strong> for regression protection, and a <strong>knowledge-graph index</strong> that saves roughly 71.5× tokens per query.</p>
+
+      <blockquote>
+        <p>Triage first, slice small, build the scary thing early, let Critic challenge the Builder, make reality validate the vault, reflect every slice.</p>
+        <cite>— the pipeline in one sentence</cite>
+      </blockquote>
+
+      <h2>Why this exists</h2>
+
+      <p>The companion pipeline (system-design) optimizes for <em>never building the wrong thing</em> — comprehensive upfront specification. That works for compliance, enterprise, and large teams. It falters when the spec itself is unknown, when rework is cheap but late discovery is expensive, or when the implementer is an AI that benefits from plan-mode groundedness more than a 500-line sprint file.</p>
+
+      <p>AI SDLC keeps the good parts of the original — vault discipline, feasibility spikes, verification gates — and rebuilds around slice-sized iteration. You lock expensive decisions late, cheap ones fast, and measure success by whether reality (not tests) validates the output.</p>
+
+      <div class="stat-row">
+        <div class="stat">
+          <div class="stat-value">20</div>
+          <div class="stat-label">Drop-in skills</div>
+        </div>
+        <div class="stat">
+          <div class="stat-value">3</div>
+          <div class="stat-label">Project modes</div>
+        </div>
+        <div class="stat">
+          <div class="stat-value">5</div>
+          <div class="stat-label">Core principles</div>
+        </div>
+        <div class="stat">
+          <div class="stat-value">71.5×</div>
+          <div class="stat-label">Fewer query tokens</div>
+        </div>
+      </div>
+
+      <h2>The three modes</h2>
+
+      <div class="mode-hero">
+        <div class="mode-card minimal">
+          <h3><span class="mode-dot"></span>Minimal</h3>
+          <p>Solo dev, MVP, exploration, one-off scripts. Low ceremony; the discipline stays, the overhead doesn't.</p>
+          <dl>
+            <dt>Skips</dt><dd>/critique, /user-test, /heavy-architect, /sync</dd>
+            <dt>Vault</dt><dd>Thin</dd>
+          </dl>
+        </div>
+
+        <div class="mode-card standard">
+          <h3><span class="mode-dot"></span>Standard</h3>
+          <p>B2C products, small teams, serious product work. The default for anyone shipping to real users.</p>
+          <dl>
+            <dt>Includes</dt><dd>All core skills + Critic + user-test</dd>
+            <dt>Vault</dt><dd>Thin</dd>
+          </dl>
+        </div>
+
+        <div class="mode-card heavy">
+          <h3><span class="mode-dot"></span>Heavy</h3>
+          <p>HIPAA, PCI, SOC2, GDPR, regulated, audit-grade. Full ceremony with human sign-offs and reproducible validation.</p>
+          <dl>
+            <dt>Adds</dt><dd>/heavy-architect, /sync, audit trails</dd>
+            <dt>Vault</dt><dd>Thin + on-demand derived views</dd>
+          </dl>
+        </div>
+      </div>
+
+      <h2>Quick decision tree</h2>
+
+      <div class="card">
+        <pre style="background: transparent; color: var(--color-text-primary); box-shadow: none; padding: 0; margin: 0; font-size: 0.9375rem;">
+Do you have existing code, or starting from scratch?
+│
+├─ <strong>GREENFIELD</strong> (no code yet)
+│  │
+│  ├─ One-off / MVP / exploration     → <span class="tok-kw">/triage MINIMAL</span> "&lt;description&gt;"
+│  ├─ B2C / internal tool / B2B SaaS  → <span class="tok-kw">/triage STANDARD</span> "&lt;description&gt;"
+│  └─ HIPAA / PCI / SOC2 / GDPR       → <span class="tok-kw">/triage HEAVY</span>   "&lt;description&gt;"
+│
+├─ <strong>BROWNFIELD</strong> (existing codebase)
+│  → <span class="tok-kw">/adopt</span> [MINIMAL|STANDARD|HEAVY]
+│
+└─ <strong>Adding a feature</strong> to an AI SDLC project
+   → <span class="tok-kw">/slice</span> "&lt;feature in verb-object form&gt;"
+</pre>
+      </div>
+
+      <div class="callout callout-info">
+        <svg class="callout-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+        <div class="callout-body">
+          <h4>When unsure</h4>
+          <p class="mb-0">If unsure between Minimal and Standard, pick <strong>Standard</strong>. If a real user will ever see the output, pick Standard. Upgrade to Heavy only when a specific regulation or SLA forces it.</p>
+        </div>
+      </div>
+
+      <h2>Where to go next</h2>
+
+      <p>This tutorial is organized in three layers: foundation (why it works this way), reference (how each piece works), and practice (how to use it on a real project). Start where it's useful — the pages read in any order, though there's a sensible linear path.</p>
+
+      <div class="big-tiles">
+        <a class="big-tile" href="principles.html">
+          <div class="big-tile-num">01</div>
+          <div class="big-tile-title">Five Principles</div>
+          <div class="big-tile-desc">The load-bearing ideas: iterate per slice, risk-first, two personas, reversibility tags, thin vault.</div>
+        </a>
+        <a class="big-tile" href="modes.html">
+          <div class="big-tile-num">02</div>
+          <div class="big-tile-title">Three Modes</div>
+          <div class="big-tile-desc">Minimal, Standard, Heavy. What each includes, when to pick it, how it's enforced.</div>
+        </a>
+        <a class="big-tile" href="pipeline.html">
+          <div class="big-tile-num">03</div>
+          <div class="big-tile-title">The Pipeline</div>
+          <div class="big-tile-desc">The flow from idea to shipped slice, the skill catalog, and how skills compose.</div>
+        </a>
+        <a class="big-tile" href="skills.html">
+          <div class="big-tile-num">04</div>
+          <div class="big-tile-title">Skills Catalog</div>
+          <div class="big-tile-desc">Reference for all 20 skills — purpose, trigger phrases, next step.</div>
+        </a>
+        <a class="big-tile" href="vault.html">
+          <div class="big-tile-num">05</div>
+          <div class="big-tile-title">Thin Vault</div>
+          <div class="big-tile-desc">What lives in the vault, what doesn't, and why fewer places means less drift.</div>
+        </a>
+        <a class="big-tile" href="graphify.html">
+          <div class="big-tile-num">06</div>
+          <div class="big-tile-title">Graphify Integration</div>
+          <div class="big-tile-desc">The knowledge-graph layer. PreToolUse hooks, multi-modal, semantic archive retrieval.</div>
+        </a>
+        <a class="big-tile" href="patterns.html">
+          <div class="big-tile-num">07</div>
+          <div class="big-tile-title">Patterns</div>
+          <div class="big-tile-desc">milestone.md, shippability, critic-calibrate, semantic archive, risk-tier gating.</div>
+        </a>
+        <a class="big-tile" href="examples.html">
+          <div class="big-tile-num">08</div>
+          <div class="big-tile-title">Worked Examples</div>
+          <div class="big-tile-desc">Minimal CLI, Standard B2C, Heavy HIPAA, and feature-addition walk-throughs.</div>
+        </a>
+        <a class="big-tile" href="anti-patterns.html">
+          <div class="big-tile-num">09</div>
+          <div class="big-tile-title">Anti-patterns &amp; FAQ</div>
+          <div class="big-tile-desc">The failure modes to watch, and answers to the common questions.</div>
+        </a>
+      </div>
+
+      <h2>Who this is for</h2>
+
+      <div class="split">
+        <div>
+          <h4>Best fit</h4>
+          <ul class="check-list">
+            <li>Solo devs or small teams using Claude Code for real product work</li>
+            <li>Projects where late architecture discovery is costly</li>
+            <li>B2C or B2B apps with real users and evolving requirements</li>
+            <li>Anyone tired of AI ditching the plan mid-session</li>
+            <li>Regulated domains that need audit trails (Heavy mode)</li>
+          </ul>
+        </div>
+        <div>
+          <h4>Probably not a fit</h4>
+          <ul class="x-list">
+            <li>Pure data exploration / notebook work</li>
+            <li>Throwaway one-off scripts (even Minimal is overkill)</li>
+            <li>Established codebases with stable patterns that don't need re-design</li>
+            <li>Teams that want zero ceremony at any cost</li>
+          </ul>
+        </div>
+      </div>
+
+      <nav class="page-nav" aria-label="Page navigation">
+        <span></span>
+        <a class="next" href="getting-started.html">
+          <div class="page-nav-label">Next →</div>
+          <div class="page-nav-title">Getting Started</div>
+        </a>
+      </nav>
+
+      <footer class="site-footer">
+        <p>AI SDLC — a hybrid spec-driven pipeline for AI implementers. See <a href="https://graphify.net/" target="_blank" rel="noopener">graphify.net</a> for the knowledge-graph layer.</p>
+      </footer>
+
+    </article>
+  </main>
+</div>
+</body>
+</html>

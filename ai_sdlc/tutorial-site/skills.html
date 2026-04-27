@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Skills Catalog — AI SDLC</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<button class="mobile-menu-btn" aria-label="Open menu" onclick="document.getElementById('sidebar').classList.toggle('open')">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+</button>
+<div class="site-layout">
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand"><a href="index.html"><span class="brand-mark">AI SDLC</span></a><span class="brand-sub">Tutorial</span></div>
+    <div class="sidebar-section"><div class="sidebar-section-label">Getting Oriented</div><ul class="sidebar-nav"><li><a href="index.html">Introduction</a></li><li><a href="getting-started.html">Getting Started</a></li></ul></div>
+    <div class="sidebar-section"><div class="sidebar-section-label">Foundation</div><ul class="sidebar-nav"><li><a href="principles.html">Principles</a></li><li><a href="modes.html">Three Modes</a></li><li><a href="pipeline.html">The Pipeline</a></li></ul></div>
+    <div class="sidebar-section"><div class="sidebar-section-label">Reference</div><ul class="sidebar-nav"><li><a href="skills.html" class="active">Skills Catalog</a></li><li><a href="vault.html">Thin Vault</a></li><li><a href="graphify.html">Graphify</a></li><li><a href="patterns.html">Patterns</a></li></ul></div>
+    <div class="sidebar-section"><div class="sidebar-section-label">In Practice</div><ul class="sidebar-nav"><li><a href="examples.html">Worked Examples</a></li><li><a href="anti-patterns.html">Anti-patterns &amp; FAQ</a></li></ul></div>
+  </aside>
+  <div class="sidebar-overlay" onclick="document.getElementById('sidebar').classList.remove('open')"></div>
+
+  <main class="content">
+    <article class="page wide">
+      <header class="hero">
+        <span class="hero-eyebrow">Reference · 04</span>
+        <h1>All 20 skills at a reference-depth.</h1>
+        <p class="lede">Each skill is a drop-in <code>SKILL.md</code> in <code>~/.claude/skills/&lt;name&gt;/</code>. Below: what it does, when to use it, typical trigger phrases, and what runs next.</p>
+      </header>
+
+      <div class="toc">
+        <h4>Jump to phase</h4>
+        <ol>
+          <li><a href="#open">Opening a project</a> (triage, adopt, status)</li>
+          <li><a href="#discovery">Discovery</a> (discover, risk-spike, heavy-architect, user-test)</li>
+          <li><a href="#slice-loop">Per-slice loop</a> (slice, design-slice, critique, build-slice, validate-slice, reflect)</li>
+          <li><a href="#finalize">Finalize</a> (commit-slice)</li>
+          <li><a href="#maintenance">Maintenance</a> (drift-check, sync, reduce, archive, critic-calibrate)</li>
+          <li><a href="#specialty">Specialty</a> (repro)</li>
+        </ol>
+      </div>
+
+      <h2 id="open">Opening a project</h2>
+
+      <section class="skill-entry">
+        <div class="skill-header">
+          <span class="skill-name">/triage</span>
+          <span class="skill-phase">Phase 0 · Open</span>
+          <span class="badge badge-mode-min">Minimal</span>
+          <span class="badge badge-mode-std">Standard</span>
+          <span class="badge badge-mode-heavy">Heavy</span>
+        </div>
+        <p class="skill-purpose">Opens a <strong>greenfield</strong> project. Picks the mode, builds the initial risk register with reversibility tags, offers to install graphify integration, generates a small (~20 line) <code>./CLAUDE.md</code>, and tells you what to run next.</p>
+        <dl class="skill-meta">
+          <dt>Trigger</dt><dd><code>/triage "&lt;one-sentence description&gt;"</code> (or pre-declare mode: <code>/triage MINIMAL</code>, <code>/triage STANDARD</code>, <code>/triage HEAVY</code>)</dd>
+          <dt>Re-triage</dt><dd><code>/triage --re-triage</code> preserves existing vault, updates mode</dd>
+          <dt>Next</dt><dd><code>/discover</code> (Minimal); <code>/discover</code> + <code>/risk-spike</code> (Standard); <code>/discover</code> + <code>/risk-spike all</code> + <code>/heavy-architect</code> (Heavy)</dd>
+        </dl>
+      </section>
+
+      <section class="skill-entry">
+        <div class="skill-header">
+          <span class="skill-name">/adopt</span>
+          <span class="skill-phase">Phase 0 · Open</span>
+          <span class="badge badge-mode-min">Minimal</span>
+          <span class="badge badge-mode-std">Standard</span>
+          <span class="badge badge-mode-heavy">Heavy</span>
+        </div>
+        <p class="skill-purpose">Opens a <strong>brownfield</strong> project — existing code, adopting the pipeline. Scans the codebase with graphify first (so subsequent steps are graph-aware), asks brownfield-specific questions (maturity, pain points, next feature, historical decisions), reverse-engineers <code>concept.md</code>, captures load-bearing historical ADRs, generates brownfield-aware CLAUDE.md rules (respect conventions, deviations need ADRs, refactors need slices).</p>
+        <dl class="skill-meta">
+          <dt>Trigger</dt><dd><code>/adopt</code> or <code>/adopt STANDARD</code></dd>
+          <dt>Use INSTEAD of</dt><dd><code>/triage</code>. Don't run both.</dd>
+          <dt>Next</dt><dd><code>/risk-spike</code> for known pain points, or <code>/slice "&lt;next feature&gt;"</code></dd>
+        </dl>
+      </section>
+
+      <section class="skill-entry">
+        <div class="skill-header">
+          <span class="skill-name">/status</span>
+          <span class="skill-phase">Orientation</span>
+          <span class="badge badge-mode-min">Minimal</span>
+          <span class="badge badge-mode-std">Standard</span>
+          <span class="badge badge-mode-heavy">Heavy</span>
+        </div>
+        <p class="skill-purpose">One-command macro-state summary. Mode, active slice + stage + next action (from <code>milestone.md</code>), risk exposure, regression health, Critic calibration status, top 5 aggregated lessons, recommended next action. Read-only — never modifies the vault. Use at session start, after time away, for handoff.</p>
+        <dl class="skill-meta">
+          <dt>Trigger</dt><dd><code>/status</code>, <code>/status --brief</code> (one screen), <code>/status --full</code> (~150 lines)</dd>
+          <dt>Replaces</dt><dd>5–6 individual file reads with one structured call</dd>
+        </dl>
+      </section>
+
+      <h2 id="discovery">Discovery</h2>
+
+      <section class="skill-entry">
+        <div class="skill-header">
+          <span class="skill-name">/discover</span>
+          <span class="skill-phase">Phase 1 · Discovery</span>
+          <span class="badge badge-mode-min">Minimal</span>
+          <span class="badge badge-mode-std">Standard</span>
+          <span class="badge badge-mode-heavy">Heavy</span>
+        </div>
+        <p class="skill-purpose">Interactive concept + user + tech-constraint exploration. Replaces the older <code>/concept-brainstorm</code> + <code>/act-as P1</code> + <code>/tech-brainstorm</code> with one unified loop. Covers WHAT (concept), WHO (users + actors inline in concept.md for Standard; separate actor files for Heavy), CONSTRAINTS (tech with reversibility tags). Ends by identifying the first slice candidate. Supports multi-modal graph enrichment — <code>graphify add</code> for research papers, design docs, and interview recordings.</p>
+        <dl class="skill-meta">
+          <dt>Trigger</dt><dd><code>/discover</code></dd>
+          <dt>Output</dt><dd><code>concept.md</code>, updated <code>risk-register.md</code>, ADRs for tech decisions, first-slice candidate</dd>
+          <dt>Next</dt><dd><code>/risk-spike</code> or <code>/user-test mockup</code> (B2C) or <code>/slice</code></dd>
+        </dl>
+      </section>
+
+      <section class="skill-entry">
+        <div class="skill-header">
+          <span class="skill-name">/risk-spike</span>
+          <span class="skill-phase">Phase 1 · Discovery</span>
+          <span class="badge badge-mode-min">Minimal</span>
+          <span class="badge badge-mode-std">Standard</span>
+          <span class="badge badge-mode-heavy">Heavy</span>
+        </div>
+        <p class="skill-purpose">Validates risky third-party API assumptions with throwaway code on real environments — <em>before</em> any architecture work. Catches scope limitations, permission quirks, and multi-account gaps that docs don't surface. Binary outcome: <span class="badge badge-success">GO</span>, <span class="badge badge-error">NO-GO</span>, or <span class="badge badge-warn">CONDITIONAL</span>.</p>
+        <dl class="skill-meta">
+          <dt>Trigger</dt><dd><code>/risk-spike</code>, <code>/risk-spike &lt;risk-id&gt;</code>, <code>/risk-spike all</code></dd>
+          <dt>vs /spike</dt><dd>Original pipeline's <code>/spike</code> runs <em>after</em> <code>/architect</code>. This one runs <em>before</em> any design — different timing.</dd>
+          <dt>Mandatory for</dt><dd>OAuth scopes, cross-account sharing, payment gateways, push notifications, runtime permissions, multi-device features</dd>
+        </dl>
+      </section>
+
+      <section class="skill-entry">
+        <div class="skill-header">
+          <span class="skill-name">/heavy-architect</span>
+          <span class="skill-phase">Phase 1 · Discovery</span>
+          <span class="badge badge-mode-heavy">Heavy only</span>
+        </div>
+        <p class="skill-purpose">Produces the upfront <strong>human-authored</strong> Heavy-mode vault — threat model (STRIDE), cost estimation, functional requirements, non-functional requirements with compliance mapping, system diagrams, actor narratives. Does NOT pre-generate components, contracts, or schemas — those are code-derived views, generated on-demand by <code>/sync</code> before audits.</p>
+        <dl class="skill-meta">
+          <dt>Trigger</dt><dd><code>/heavy-architect</code> — runs after <code>/discover</code> and <code>/risk-spike all</code></dd>
+          <dt>Refusal</dt><dd>If mode is not Heavy, stops and suggests <code>/triage --re-triage</code></dd>
+          <dt>Output</dt><dd>threat-model.md, cost-estimation.md, requirements.md, non-functional.md, diagrams.md, actors/*</dd>
+        </dl>
+      </section>
+
+      <section class="skill-entry">
+        <div class="skill-header">
+          <span class="skill-name">/user-test</span>
+          <span class="skill-phase">Phase 1 · Discovery</span>
+          <span class="badge badge-mode-std">Standard</span>
+          <span class="badge badge-mode-heavy">Heavy</span>
+        </div>
+        <p class="skill-purpose">Real-user validation gate — mockup, clickable prototype, or working slice tested with an <strong>actual person</strong>. NOT simulated actors. Observation questions are behavior-based ("show me how you'd do X"), not opinion-based ("do you like this?"). Captures surprised/ignored/wanted/stuck findings and updates the risk register.</p>
+        <dl class="skill-meta">
+          <dt>Trigger</dt><dd><code>/user-test mockup</code>, <code>/user-test prototype</code>, <code>/user-test slice</code></dd>
+          <dt>Required for</dt><dd>Multi-device / multi-user features — must test on ≥2 real instances simultaneously</dd>
+          <dt>Skip for</dt><dd>Pure backend, internal tools, ML research, CLI-for-engineers</dd>
+        </dl>
+      </section>
+
+      <h2 id="slice-loop">Per-slice loop</h2>
+
+      <section class="skill-entry">
+        <div class="skill-header">
+          <span class="skill-name">/slice</span>
+          <span class="skill-phase">Phase 2 · Slice</span>
+          <span class="badge badge-mode-min">Minimal</span>
+          <span class="badge badge-mode-std">Standard</span>
+          <span class="badge badge-mode-heavy">Heavy</span>
+        </div>
+        <p class="skill-purpose">Defines the next cut. Actively recommends — doesn't wait for you to know what's next. Gathers candidates from risk register, recent deferrals + discoveries, unbuilt concept scope, aggregated lessons; scores each on risk-retired / user-value / unblocks-future / effort; ranks 3–5 with a 🏆 top recommendation and "why this one". Assigns risk tier (low/medium/high) and <code>critic-required</code> flag. Output: 1-page <code>mission-brief.md</code> + initial <code>milestone.md</code>.</p>
+        <dl class="skill-meta">
+          <dt>Trigger</dt><dd><code>/slice</code> (candidates from context) or <code>/slice "&lt;feature&gt;"</code> (validated against ranking)</dd>
+          <dt>Scope limits</dt><dd>≤5 acceptance criteria, ≤1 day AI work; split if larger</dd>
+          <dt>Next</dt><dd><code>/design-slice</code></dd>
+        </dl>
+      </section>
+
+      <section class="skill-entry">
+        <div class="skill-header">
+          <span class="skill-name">/design-slice</span>
+          <span class="skill-phase">Phase 2 · Slice</span>
+          <span class="badge badge-mode-min">Minimal</span>
+          <span class="badge badge-mode-std">Standard</span>
+          <span class="badge badge-mode-heavy">Heavy</span>
+        </div>
+        <p class="skill-purpose">Just-enough spec for the current slice. Queries graphify first (<code>graphify explain</code>, <code>graphify path</code>) for affected-area context. Writes <code>design.md</code> <em>referencing</em> code locations — doesn't duplicate types, schemas, or interfaces. Locks reversibility-tagged ADRs only for decisions this slice needs. In Heavy mode: updates <code>threat-model.md</code> / <code>cost-estimation.md</code> if the slice changes attack surface or cost.</p>
+        <dl class="skill-meta">
+          <dt>Trigger</dt><dd><code>/design-slice</code></dd>
+          <dt>Clarifying questions</dt><dd>Max 4, about real ambiguity only (not bikeshedding)</dd>
+          <dt>Next</dt><dd><code>/critique</code> (or <code>/build-slice</code> if critic-required = false)</dd>
+        </dl>
+      </section>
+
+      <section class="skill-entry">
+        <div class="skill-header">
+          <span class="skill-name">/critique</span>
+          <span class="skill-phase">Phase 2 · Slice</span>
+          <span class="badge badge-mode-std">Standard</span>
+          <span class="badge badge-mode-heavy">Heavy</span>
+        </div>
+        <p class="skill-purpose">Adversarial review by a <strong>separate Agent</strong> (same model, different prompt). Attacks design along 7 dimensions: unfounded assumptions, missing edge cases, over-engineering, under-engineering, contract gaps, security gaps, drift from vault. Flags weak graphify edges (INFERRED or AMBIGUOUS with low confidence) the design depends on. Produces blockers / majors / minors.</p>
+        <dl class="skill-meta">
+          <dt>Trigger</dt><dd><code>/critique</code>, or <code>/critique --force</code> to run on a low-tier slice</dd>
+          <dt>Skippable when</dt><dd>Risk tier = low AND no mandatory triggers (auth, contracts, data model, multi-device, external integrations)</dd>
+          <dt>Heavy mode</dt><dd>Mandatory + human sign-off on findings</dd>
+        </dl>
+      </section>
+
+      <section class="skill-entry">
+        <div class="skill-header">
+          <span class="skill-name">/build-slice</span>
+          <span class="skill-phase">Phase 2 · Slice</span>
+          <span class="badge badge-mode-min">Minimal</span>
+          <span class="badge badge-mode-std">Standard</span>
+          <span class="badge badge-mode-heavy">Heavy</span>
+        </div>
+        <p class="skill-purpose">Execute the slice with plan mode + verification gates. Enters plan mode (explores actual code via graphify), user approves plan, executes task-by-task with per-task verification. Mid-slice smoke gate at ~50%. Pre-finish gate: all ACs pass + must-not-defer addressed + <code>/drift-check</code> clean. Updates <code>milestone.md</code> <strong>continuously during build</strong> for session-resume safety.</p>
+        <dl class="skill-meta">
+          <dt>Trigger</dt><dd><code>/build-slice</code></dd>
+          <dt>Hybrid design</dt><dd>Mission brief = discipline (persistent); plan mode = groundedness (session, adaptive)</dd>
+          <dt>Next</dt><dd><code>/validate-slice</code></dd>
+        </dl>
+      </section>
+
+      <section class="skill-entry">
+        <div class="skill-header">
+          <span class="skill-name">/validate-slice</span>
+          <span class="skill-phase">Phase 2 · Slice</span>
+          <span class="badge badge-mode-min">Minimal</span>
+          <span class="badge badge-mode-std">Standard</span>
+          <span class="badge badge-mode-heavy">Heavy</span>
+        </div>
+        <p class="skill-purpose">Reality check — real device, real user, real data. Per-AC PASS/FAIL with evidence (commands, screenshots, logs). Multi-instance validation required for multi-user/device features. Then runs the <strong>shippability catalog</strong>: every past slice's critical-path test. Any regression blocks <code>/reflect</code> until fixed or explicitly deferred with user approval.</p>
+        <dl class="skill-meta">
+          <dt>Trigger</dt><dd><code>/validate-slice</code></dd>
+          <dt>Evidence rule</dt><dd>"It worked" without evidence doesn't count</dd>
+          <dt>Next</dt><dd><code>/reflect</code></dd>
+        </dl>
+      </section>
+
+      <section class="skill-entry">
+        <div class="skill-header">
+          <span class="skill-name">/reflect</span>
+          <span class="skill-phase">Phase 2 · Slice</span>
+          <span class="badge badge-mode-min">Minimal</span>
+          <span class="badge badge-mode-std">Standard</span>
+          <span class="badge badge-mode-heavy">Heavy</span>
+        </div>
+        <p class="skill-purpose">Capture what this slice taught you. Four categories: <strong>Validated</strong>, <strong>Corrected</strong> (update vault), <strong>Discovered</strong> (new risks), <strong>Deferred</strong> (candidates for next slice). Tracks Critic calibration (VALIDATED / FALSE ALARM / NOT YET per finding + MISSED by Critic). Appends ONE critical-path test to <code>shippability.md</code>. Refreshes graphify. Previews next-slice candidates. Auto-archives the slice to <code>slices/archive/</code>.</p>
+        <dl class="skill-meta">
+          <dt>Trigger</dt><dd><code>/reflect</code></dd>
+          <dt>Honesty rule</dt><dd>Not a victory lap — capture what didn't work, where you got lucky, what you're still guessing</dd>
+          <dt>Next</dt><dd><code>/slice</code> for the next cut (with preview candidates already surfaced)</dd>
+        </dl>
+      </section>
+
+      <h2 id="finalize">Finalize</h2>
+
+      <section class="skill-entry">
+        <div class="skill-header">
+          <span class="skill-name">/commit-slice</span>
+          <span class="skill-phase">Finalize</span>
+          <span class="badge badge-mode-min">Minimal</span>
+          <span class="badge badge-mode-std">Standard</span>
+          <span class="badge badge-mode-heavy">Heavy</span>
+        </div>
+        <p class="skill-purpose">Generate an audit-grade commit message from the just-completed slice's artifacts. Pulls type/scope from slice name, subject from mission brief intent, body from build-log + validation. References slice folder, ACs passed, Critic blockers addressed, ADR IDs, shippability entry. Heavy mode adds sign-off + compliance lines. Optional <code>--do-commit</code> flag executes <code>git add</code> + <code>git commit</code> after confirmation.</p>
+        <dl class="skill-meta">
+          <dt>Trigger</dt><dd><code>/commit-slice</code>, <code>/commit-slice --do-commit</code></dd>
+          <dt>When</dt><dd>After <code>/reflect</code> archives the slice, before moving to next</dd>
+        </dl>
+      </section>
+
+      <h2 id="maintenance">Maintenance</h2>
+
+      <section class="skill-entry">
+        <div class="skill-header">
+          <span class="skill-name">/drift-check</span>
+          <span class="skill-phase">Maintenance</span>
+          <span class="badge badge-mode-min">Minimal</span>
+          <span class="badge badge-mode-std">Standard</span>
+          <span class="badge badge-mode-heavy">Heavy</span>
+        </div>
+        <p class="skill-purpose">Compare vault claims against code. Detect-only (<code>/sync</code> handles regeneration in Heavy mode). Checks: ADR-claimed libraries still in dependencies, slice design file paths still exist, risk-register "RETIRED" claims still valid, mission-brief must-not-defer items present in code. Skips <code>slices/archive/</code> (frozen reference).</p>
+        <dl class="skill-meta">
+          <dt>Trigger</dt><dd><code>/drift-check</code>, <code>/drift-check --fast</code> (pre-commit hook; &lt;1s), <code>/drift-check --resolve</code> (interactive)</dd>
+          <dt>Target</dt><dd>Pre-commit &lt;1s; full audit &lt;10s (thin vault); &lt;30s (Heavy)</dd>
+        </dl>
+      </section>
+
+      <section class="skill-entry">
+        <div class="skill-header">
+          <span class="skill-name">/sync</span>
+          <span class="skill-phase">Maintenance</span>
+          <span class="badge badge-mode-heavy">Heavy only</span>
+        </div>
+        <p class="skill-purpose"><strong>On-demand generator</strong> for code-derived vault views. Produces <code>components/*.md</code>, <code>contracts/*.md</code>, <code>schemas/*.md</code> fresh from current code (AST, OpenAPI, Pydantic / type defs, data model migrations). These files don't persist between runs — they're projections, regenerated before audits or releases. Also detects drift on human-authored files (ADR-claimed libraries, threat-model entries, cost estimation).</p>
+        <dl class="skill-meta">
+          <dt>Trigger</dt><dd><code>/sync</code>, <code>/sync --dry-run</code>, <code>/sync --regen-only</code>, <code>/sync --check-only</code></dd>
+          <dt>When</dt><dd>Every 5–10 slices; before audits; after major refactors</dd>
+          <dt>Not for</dt><dd>Minimal or Standard (thin vault has nothing to regenerate)</dd>
+        </dl>
+      </section>
+
+      <section class="skill-entry">
+        <div class="skill-header">
+          <span class="skill-name">/reduce</span>
+          <span class="skill-phase">Maintenance</span>
+          <span class="badge badge-mode-min">Minimal</span>
+          <span class="badge badge-mode-std">Standard</span>
+          <span class="badge badge-mode-heavy">Heavy</span>
+        </div>
+        <p class="skill-purpose">Complexity budget enforcer. Audits vault + code via graphify (god nodes, orphans, layer-cake paths) for over-engineering, speculative generality, dead vault entries, config sprawl. Proposes a simplification slice. Mandatory every 5 slices in Heavy mode; on-demand elsewhere when complexity feels off.</p>
+        <dl class="skill-meta">
+          <dt>Trigger</dt><dd><code>/reduce</code>, <code>/reduce --force</code></dd>
+          <dt>Thresholds</dt><dd>Minimal: 8 components / 50 files. Standard: 15 / 100. Heavy: 25 / 200</dd>
+          <dt>Produces</dt><dd>Reduction slice (same flow as any other slice)</dd>
+        </dl>
+      </section>
+
+      <section class="skill-entry">
+        <div class="skill-header">
+          <span class="skill-name">/archive</span>
+          <span class="skill-phase">Maintenance</span>
+          <span class="badge badge-mode-min">Minimal</span>
+          <span class="badge badge-mode-std">Standard</span>
+          <span class="badge badge-mode-heavy">Heavy</span>
+        </div>
+        <p class="skill-purpose">Maintains <code>slices/_index.md</code> + <code>slices/archive/</code>. Convention: <code>slices/</code> holds only active slices; all completed slices auto-move to <code>slices/archive/</code> via <code>/reflect</code>. <code>_index.md</code> is THE lookup — active list + most-recent-10 + aggregated lessons + pointer to archive catalog. Scales to 500+ slices without context bloat.</p>
+        <dl class="skill-meta">
+          <dt>Trigger</dt><dd><code>/archive</code>, <code>/archive --index-only</code></dd>
+          <dt>Auto-run</dt><dd><code>/reflect</code> auto-archives at slice completion</dd>
+          <dt>Manual</dt><dd>To rebuild stale indexes or batch-clean after manual moves</dd>
+        </dl>
+      </section>
+
+      <section class="skill-entry">
+        <div class="skill-header">
+          <span class="skill-name">/critic-calibrate</span>
+          <span class="skill-phase">Maintenance · Meta</span>
+          <span class="badge badge-mode-min">Minimal</span>
+          <span class="badge badge-mode-std">Standard</span>
+          <span class="badge badge-mode-heavy">Heavy</span>
+        </div>
+        <p class="skill-purpose">Meta-skill: analyzes "Missed by Critic" entries across the last N reflections (default 15), classifies misses into categories (platform quirks, concurrency, external API brittleness, UX edge cases, security, etc.), correlates with current Critic prompt, and <strong>proposes targeted additions</strong>. Human reviews each proposal individually and accepts/modifies/rejects. Never auto-applies — prompt changes are load-bearing, auto-editing would propagate errors.</p>
+        <dl class="skill-meta">
+          <dt>Trigger</dt><dd><code>/critic-calibrate</code>, <code>/critic-calibrate --window N</code></dd>
+          <dt>When</dt><dd>Every 10–20 slices; after a serious Critic miss; before major release</dd>
+          <dt>Audit trail</dt><dd>Logs each run to <code>architecture/critic-calibration-log.md</code> for effectiveness tracking</dd>
+        </dl>
+      </section>
+
+      <h2 id="specialty">Specialty</h2>
+
+      <section class="skill-entry">
+        <div class="skill-header">
+          <span class="skill-name">/repro</span>
+          <span class="skill-phase">Bug-fix</span>
+          <span class="badge badge-mode-min">Minimal</span>
+          <span class="badge badge-mode-std">Standard</span>
+          <span class="badge badge-mode-heavy">Heavy</span>
+        </div>
+        <p class="skill-purpose">Bug-fix discipline formalized. Before any fix slice: understand the issue → query graph for related past bugs → write a failing test → <strong>confirm it actually fails</strong> with the expected signature → add to <code>shippability.md</code> → hand off to <code>/slice "fix ..."</code>. Once the fix ships, the test in the shippability catalog runs on every future <code>/validate-slice</code> — the bug can't silently come back.</p>
+        <dl class="skill-meta">
+          <dt>Trigger</dt><dd><code>/repro "&lt;issue description&gt;"</code></dd>
+          <dt>Refuses to proceed</dt><dd>If the written test passes — a non-reproducing "repro" is worse than none</dd>
+          <dt>Skip for</dt><dd>Typos, single-line fixes (on the CLAUDE.md "skip pipeline" list)</dd>
+          <dt>Next</dt><dd><code>/slice "fix &lt;issue&gt;"</code> — AC includes "make the failing test pass"</dd>
+        </dl>
+      </section>
+
+      <nav class="page-nav" aria-label="Page navigation">
+        <a class="prev" href="pipeline.html">
+          <div class="page-nav-label">← Back</div>
+          <div class="page-nav-title">The Pipeline</div>
+        </a>
+        <a class="next" href="vault.html">
+          <div class="page-nav-label">Next →</div>
+          <div class="page-nav-title">Thin Vault</div>
+        </a>
+      </nav>
+    </article>
+  </main>
+</div>
+</body>
+</html>

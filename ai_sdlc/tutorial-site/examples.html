@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Worked Examples — AI SDLC</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<button class="mobile-menu-btn" aria-label="Open menu" onclick="document.getElementById('sidebar').classList.toggle('open')">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+</button>
+<div class="site-layout">
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand"><a href="index.html"><span class="brand-mark">AI SDLC</span></a><span class="brand-sub">Tutorial</span></div>
+    <div class="sidebar-section"><div class="sidebar-section-label">Getting Oriented</div><ul class="sidebar-nav"><li><a href="index.html">Introduction</a></li><li><a href="getting-started.html">Getting Started</a></li></ul></div>
+    <div class="sidebar-section"><div class="sidebar-section-label">Foundation</div><ul class="sidebar-nav"><li><a href="principles.html">Principles</a></li><li><a href="modes.html">Three Modes</a></li><li><a href="pipeline.html">The Pipeline</a></li></ul></div>
+    <div class="sidebar-section"><div class="sidebar-section-label">Reference</div><ul class="sidebar-nav"><li><a href="skills.html">Skills Catalog</a></li><li><a href="vault.html">Thin Vault</a></li><li><a href="graphify.html">Graphify</a></li><li><a href="patterns.html">Patterns</a></li></ul></div>
+    <div class="sidebar-section"><div class="sidebar-section-label">In Practice</div><ul class="sidebar-nav"><li><a href="examples.html" class="active">Worked Examples</a></li><li><a href="anti-patterns.html">Anti-patterns &amp; FAQ</a></li></ul></div>
+  </aside>
+  <div class="sidebar-overlay" onclick="document.getElementById('sidebar').classList.remove('open')"></div>
+
+  <main class="content">
+    <article class="page">
+      <header class="hero">
+        <span class="hero-eyebrow">In Practice · 08</span>
+        <h1>Five walk-throughs — see the pipeline actually run.</h1>
+        <p class="lede">Abstract theory is easy. Here's what the commands and outputs look like on real projects: a minimal CLI, a Standard-mode B2C app, a Heavy-mode HIPAA API, adding a feature, and recovering from session death.</p>
+      </header>
+
+      <div class="toc">
+        <h4>Examples</h4>
+        <ol>
+          <li><a href="#minimal-cli">Minimal — a personal CLI</a></li>
+          <li><a href="#standard-b2c">Standard — a B2C expense tracker</a></li>
+          <li><a href="#heavy-hipaa">Heavy — a HIPAA patient-intake API</a></li>
+          <li><a href="#feature-add">Adding a feature to an existing project</a></li>
+          <li><a href="#session-resume">Session-death recovery via milestone.md</a></li>
+        </ol>
+      </div>
+
+      <h2 id="minimal-cli">1. Minimal mode — building a personal CLI tool</h2>
+
+      <p><strong>Situation</strong>: you're building a CLI tool that scans a photo library and emits a CSV of duplicates. Solo project, no users beside yourself, no compliance. ~1 week of work.</p>
+
+      <p><strong>Mode</strong>: Minimal. Solo + one-off + no users → Minimal fits.</p>
+
+      <h3>Step 1 — Triage</h3>
+
+<pre><code><span class="tok-kw">You</span>: /triage MINIMAL "CLI tool to find duplicate photos and emit a CSV report"
+
+<span class="tok-kw">Claude</span>: Mode pre-declared: Minimal. Skipping mode questions. A few more:
+  1. What's the biggest unknown?
+  2. Team size and timeline?
+
+<span class="tok-kw">You</span>: biggest unknown is perceptual-hash accuracy on similar-but-different photos.
+     Solo, weekend project.
+
+<span class="tok-kw">Claude</span>: Risk register:
+  | ID | Risk                                                    | Reversibility        | Spike? |
+  | R1 | Perceptual hash accuracy on similar-but-different       | irreversible-if-wrong | YES   |
+
+  Pipeline path: /risk-spike R1 → /discover → /slice loop
+
+  Wrote: triage.md, risk-register.md, CLAUDE.md
+  Run /risk-spike R1 next.</code></pre>
+
+      <h3>Step 2 — Risk-spike before any design</h3>
+
+<pre><code><span class="tok-kw">You</span>: /risk-spike R1
+
+<span class="tok-kw">Claude</span>: Spike: perceptual-hash accuracy on similar-but-different photos.
+  Test: 20 known pairs (10 true duplicates, 10 similar).
+  Environment: this machine, sample photos.
+  [generates 15-line script, runs it]
+
+  Result:
+  - True duplicates: distance ≤ 5 (10/10 detected)
+  - Similar-but-different: distance 8–25 (separable)
+  - Threshold 6 cleanly separates the two.
+
+  Decision: GO.
+  Caveat: expose threshold as a CLI flag — libraries may need tuning.
+
+  Wrote: architecture/spikes/spike-phash.md
+  Updated: risk-register.md (R1 → RETIRED)</code></pre>
+
+      <h3>Step 3 — Slice 1</h3>
+
+<pre><code><span class="tok-kw">You</span>: /slice "scan a folder and write CSV of duplicates"
+
+<span class="tok-kw">Claude</span>: Slice candidate: <span class="tok-str">scan-folder-emit-csv</span>
+
+  Risk tier: low (no auth, no contracts, no multi-device)
+  Critic required: false (Minimal mode, trivial slice)
+
+  Acceptance criteria:
+  1. CLI accepts a folder path argument
+  2. Walks recursively, processes JPEG/PNG/HEIC
+  3. Computes perceptual hash for each
+  4. Groups by hash distance ≤ threshold (default 6)
+  5. Emits CSV: cluster_id, file_path, hash
+
+  Must-not-defer: unreadable files skip + log; progress on ≥100 files.
+  Mid-slice smoke: process 10 files, eyeball output.
+
+  Wrote: mission-brief.md, milestone.md
+  Run /design-slice next.</code></pre>
+
+      <h3>Step 4 — Design, build, validate, reflect</h3>
+
+      <p>The rest of the slice flows quickly in Minimal mode:</p>
+
+      <ul>
+        <li><code>/design-slice</code> — short design.md referencing <code>src/scan.py</code>, <code>src/cluster.py</code>, <code>src/cli.py</code>. One ADR: use <code>imagehash.phash</code> (validated by spike). Cheap reversibility.</li>
+        <li><em>Critique skipped</em> — Minimal mode, tier=low, no triggers</li>
+        <li><code>/build-slice</code> — plan mode, writes code, mid-slice smoke passes, pre-finish gate clean</li>
+        <li><code>/validate-slice</code> — runs on a test folder of 50 photos with 5 known duplicate clusters. All 5 detected correctly. Shippability catalog entry added: "scan-folder produces expected CSV for 50-file test set."</li>
+        <li><code>/reflect</code> — discovered: HEIC handling needed <code>pyheif</code>; deferred: parallel processing for &gt;1000-file libraries. Slice auto-archived.</li>
+      </ul>
+
+      <h3>Outcome</h3>
+
+      <p>Total: ~3–4 hours including the spike. Pipeline overhead vs "just write the script" was maybe 30 minutes. The spike saved a night of fighting hash thresholds.</p>
+
+      <p>Final vault:</p>
+
+<pre><code><span class="tok-path">architecture/</span>
+  <span class="tok-path">CLAUDE.md</span>
+  <span class="tok-path">triage.md</span>, <span class="tok-path">risk-register.md</span>, <span class="tok-path">concept.md</span>
+  <span class="tok-path">shippability.md</span> (1 entry)
+  <span class="tok-path">spikes/spike-phash.md</span>
+  <span class="tok-path">decisions/ADR-001-phash-library.md</span>
+  <span class="tok-path">slices/archive/slice-001-scan-folder-emit-csv/</span>
+    <span class="tok-path">mission-brief.md</span>, <span class="tok-path">design.md</span>, <span class="tok-path">build-log.md</span>,
+    <span class="tok-path">validation.md</span>, <span class="tok-path">reflection.md</span>, <span class="tok-path">milestone.md</span> (stage: complete)</code></pre>
+
+      <h2 id="standard-b2c">2. Standard mode — a B2C expense tracker</h2>
+
+      <p><strong>Situation</strong>: mobile-friendly web app, two users per household share data, subscription tier later. ~3 months solo dev.</p>
+
+      <p><strong>Mode</strong>: Standard. B2C + multi-user + evolving requirements.</p>
+
+      <h3>Triage picks Standard</h3>
+
+<pre><code><span class="tok-kw">You</span>: /triage "household expense tracker — web app, two users share data, subscription later"
+
+<span class="tok-kw">Claude</span>: [5 questions, one at a time]
+
+  Mode: Standard. B2C, multi-user data sharing, real users will see UI.
+
+  Risk register:
+  | R1 | Cross-user data sharing model          | irreversible           | YES (affects auth + DB) |
+  | R2 | Receipt OCR accuracy at launch         | expensive              | Try on 30 receipts      |
+  | R3 | Subscription billing (Stripe vs Paddle)| expensive              | Defer until needed      |
+
+  Pipeline path: /risk-spike R1 R2 → /discover → /user-test mockup → /slice loop</code></pre>
+
+      <h3>Spikes before any design</h3>
+
+      <p><code>/risk-spike R1</code> prototypes both sharing approaches (single shared account vs two accounts linked via household entity). GO with "household entity" approach — cleaner permissions, future-proof for &gt;2 users.</p>
+
+      <p><code>/risk-spike R2</code> runs Tesseract OCR on 30 sample receipts. 60% extract amount correctly; 40% wrong (handwritten, faded). <strong>NO-GO</strong> for OCR-as-default. CONDITIONAL for OCR-as-assist (user reviews). OCR moves to "later, if at all."</p>
+
+      <h3>Slice 1 — auth + household creation</h3>
+
+      <p>After <code>/discover</code> (actors inline in concept.md — household member, household admin) and <code>/user-test mockup</code> (hand-sketched login / create / invite screens tested with one real user), <code>/slice</code> defines the first cut:</p>
+
+<pre><code><span class="tok-kw">You</span>: /slice
+
+<span class="tok-kw">Claude</span>: Based on what's accumulated, here's my ranked recommendation:
+
+  🏆 <span class="tok-str">#1 (recommended)</span>: household-creation-and-invitation
+     - Risk retired: R1 HIGH — validates the data-sharing model end-to-end
+     - User value: PARTIAL — user creates household + invites spouse
+     - Unblocks: slice-002 (shared expense view), slice-003 (invite management)
+     - Effort: MEDIUM (~5 hours)
+     - Prereqs: ✅ all met
+
+  <span class="tok-str">#2</span>: add-login-magic-link
+     - Risk retired: none (standard pattern)
+     - User value: PARTIAL (login works)
+     - Unblocks: #1
+     - Effort: SMALL (~2 hours)
+     - Note: #1 requires login, so either this goes first OR #1 includes login
+
+  My recommendation: #1 with login included. Validates the highest-risk assumption
+  (R1) and ships something a real user can test in one slice.
+
+<span class="tok-kw">You</span>: yes #1
+
+<span class="tok-kw">Claude</span>: Slice 001: household-creation-and-invitation
+  Risk tier: high (new auth + multi-user + data model)
+  Critic required: true (auth + contracts triggers)</code></pre>
+
+      <h3>Design → Critique → Build → Validate → Reflect</h3>
+
+      <p>A Standard-mode slice goes through the full flow:</p>
+
+      <div class="walkthrough">
+        <div class="walkthrough-step">
+          <div class="walkthrough-num">1</div>
+          <div class="walkthrough-body">
+            <h4>/design-slice — just-enough spec referencing code locations</h4>
+            <p>New ADR: invitation token via magic link, 24h expiry (cheap reversibility). Components touched: auth service (new), household service (new), invitation mailer (new).</p>
+          </div>
+        </div>
+        <div class="walkthrough-step">
+          <div class="walkthrough-num">2</div>
+          <div class="walkthrough-body">
+            <h4>/critique — finds 1 blocker + 1 major + 1 minor</h4>
+            <p><strong>B1</strong>: ADR-004 says 24h expiry but no DB cleanup specified — expired tokens will accumulate. <strong>M1</strong>: re-invitation flow unspecified (inviting same email twice?). <strong>m1</strong>: household name field has no length limit.</p>
+            <p>Builder addresses B1 (adds cleanup task) and M1 (specifies "re-invite cancels previous"). Defers m1 to next slice.</p>
+          </div>
+        </div>
+        <div class="walkthrough-step">
+          <div class="walkthrough-num">3</div>
+          <div class="walkthrough-body">
+            <h4>/build-slice — plan mode, 5 tasks, mid-slice smoke, pre-finish gate</h4>
+            <p>Plan presented and approved: models → auth → household creation → invitation send → accept-invitation endpoint. Mid-slice smoke at task 3: signup → create household → see name on dashboard. Pass. Pre-finish gate clean.</p>
+          </div>
+        </div>
+        <div class="walkthrough-step">
+          <div class="walkthrough-num">4</div>
+          <div class="walkthrough-body">
+            <h4>/validate-slice — two browsers, two emails, full invitation flow</h4>
+            <p>All 5 ACs PASS with evidence (commands + screenshots). Shippability catalog entry added: "two-user household flow end-to-end."</p>
+          </div>
+        </div>
+        <div class="walkthrough-step">
+          <div class="walkthrough-num">5</div>
+          <div class="walkthrough-body">
+            <h4>/reflect — honest capture</h4>
+            <p><strong>Validated</strong>: invitation flow works; magic links work. <strong>Corrected</strong>: design said Vercel KV for token storage; reality used Supabase Edge Functions (cleaner). Updated design.md. <strong>Discovered</strong>: re-invitation edge case wasn't in mission brief, but Critic caught it. <strong>Critic calibration</strong>: B1 VALIDATED (hit cleanup issue mid-build); M1 VALIDATED (real test hit it). Slice auto-archived.</p>
+          </div>
+        </div>
+      </div>
+
+      <p><strong>Time</strong>: ~5 hours. Bugs avoided in production: at least 3 (token cleanup, re-invite case, household name edge).</p>
+
+      <h2 id="heavy-hipaa">3. Heavy mode — a HIPAA patient-intake API</h2>
+
+      <p><strong>Situation</strong>: API for clinics to submit patient intake data. PHI involved. HIPAA + SOC2. Three-person team. 6-month delivery.</p>
+
+      <p><strong>Mode</strong>: Heavy. Compliance + external API consumers + team &gt;1 → Heavy required.</p>
+
+      <div class="walkthrough">
+        <div class="walkthrough-step">
+          <div class="walkthrough-num">1</div>
+          <div class="walkthrough-body">
+            <h4>/triage HEAVY — pipeline path lays out more steps</h4>
+            <p>Includes <code>/heavy-architect</code>, mandatory <code>/risk-spike all</code>, mandatory <code>/critique</code> with human sign-off, reproducible <code>/validate-slice</code>, <code>/sync</code> every 5–10 slices, <code>/reduce</code> every 5 slices.</p>
+          </div>
+        </div>
+        <div class="walkthrough-step">
+          <div class="walkthrough-num">2</div>
+          <div class="walkthrough-body">
+            <h4>/discover with full role-play per actor</h4>
+            <p>Clinic admin (first-time setup, bulk upload), clinical user (single patient, error correction), auditor (access log review, BAA check), patient (data access request, deletion). Heavy mode creates separate <code>actors/&lt;actor&gt;.md</code> files for audit trail.</p>
+          </div>
+        </div>
+        <div class="walkthrough-step">
+          <div class="walkthrough-num">3</div>
+          <div class="walkthrough-body">
+            <h4>/risk-spike all HIGH risks upfront</h4>
+            <p>KMS-managed key encryption, audit logging coverage, subprocessor BAAs. Some decisions blocked pending legal sign-off.</p>
+          </div>
+        </div>
+        <div class="walkthrough-step">
+          <div class="walkthrough-num">4</div>
+          <div class="walkthrough-body">
+            <h4>/heavy-architect — human-authored files only</h4>
+            <p>Produces threat-model.md (STRIDE per component, PHI-specific), cost-estimation.md (per-component at 100/1K/10K clinics), requirements.md (functional by actor), non-functional.md (HIPAA mapping), diagrams.md (system overview + sequence for 5 critical flows). <strong>Does NOT</strong> pre-generate components/contracts/schemas — those come from <code>/sync</code> before audits.</p>
+          </div>
+        </div>
+        <div class="walkthrough-step">
+          <div class="walkthrough-num">5</div>
+          <div class="walkthrough-body">
+            <h4>Per-slice: mandatory Critic + human sign-off + reproducible validation</h4>
+            <p>Every slice gets Critic review + a human reviewer signs off on critique.md findings. <code>/validate-slice</code> produces reproducible commands, timestamped evidence, QA sign-off. <code>/commit-slice</code> generates audit-grade commit messages referencing slice folder + ADRs + compliance frameworks.</p>
+          </div>
+        </div>
+        <div class="walkthrough-step">
+          <div class="walkthrough-num">6</div>
+          <div class="walkthrough-body">
+            <h4>Before audit: /sync regenerates code-derived files</h4>
+            <p><code>/sync</code> produces components/*.md, contracts/*.md, schemas/*.md fresh from current code. Auditor reviews the comprehensive vault. After audit: can keep or delete the derived files; next <code>/sync</code> regenerates.</p>
+          </div>
+        </div>
+      </div>
+
+      <p><strong>Time per slice</strong>: 6–8 hours. Audit trail benefit: every compliance claim has a slice, an ADR, validation evidence, and a commit in git — all cross-referenced. Auditors get a tight paper trail without anyone hand-tending 30 files.</p>
+
+      <h2 id="feature-add">4. Adding a feature to an existing AI SDLC project</h2>
+
+      <p><strong>Situation</strong>: your Standard-mode expense tracker is live. Users want CSV export.</p>
+
+      <p><strong>Key thing</strong>: don't re-run <code>/triage</code> or <code>/adopt</code> — those are project-openers. For a feature, jump straight to <code>/slice</code>.</p>
+
+<pre><code><span class="tok-kw">You</span>: /slice "export-expenses-as-csv"
+
+<span class="tok-kw">Claude</span>: Slice candidate: export-expenses-as-csv
+
+  Checked risk register: no new HIGH risks for this.
+  Checked last 3 reflections: no blocking patterns.
+
+  Risk tier: low (UI + data export, no auth/contract/data-model changes)
+  Critic required: false (no mandatory triggers)
+
+  Acceptance criteria:
+  1. UI button "Export to CSV" on expenses page
+  2. CSV includes date, amount, category, description, payer
+  3. Filename: expenses-{household}-{date-range}.csv
+  4. Filtered: respects active date range filter
+  5. Privacy: only household-member-visible data
+
+  Must-not-defer:
+  - Authorization: only household members can export their household's data
+  - Filename sanitization (no path traversal)
+
+  Mid-slice smoke: export 5-row test household, open in Excel, eyeball.
+
+  Wrote mission-brief + milestone. /critique will skip (tier=low, no triggers).
+  Run /design-slice next, then /build-slice directly.</code></pre>
+
+      <p>Full slice in ~2 hours. Critic skipped. Shippability entry added. No ceremony for ceremony's sake.</p>
+
+      <h2 id="session-resume">5. Session-death recovery via <code>milestone.md</code></h2>
+
+      <p><strong>Situation</strong>: you were halfway through a <code>/build-slice</code> when the session hit its context limit. Next day, you return. Model has zero memory of what you were doing.</p>
+
+      <h3>One command to orient</h3>
+
+<pre><code><span class="tok-kw">You</span>: /status
+
+<span class="tok-kw">Claude</span>: [reads slices/_index.md → finds active slice → reads its milestone.md]
+
+  # Project Pulse — 2026-04-22
+
+  Identity: household-expense-tracker · Mode: Standard · 23 slices shipped
+
+  Active slice: <span class="tok-str">slice-024-add-receipt-ocr</span> (stage: <span class="tok-str">build</span>)
+    Intent: OCR fallback for receipts when user skips photo upload
+    Progress: 3 / 5 tasks complete
+    Last completed: task 3 — DB record for uploaded receipt
+    Current work: task 4 — thumbnail generation (not started)
+    Files being edited: none; next edit is src/services/thumbnail.py (new)
+    Next immediate step: create thumbnail.py with generate_thumbnail(image_bytes)
+                         using Pillow + pyheif for HEIC
+
+  Risk exposure: 2 active HIGH (R7 image latency, R11 OAuth edge case)
+  Regression health: 22 critical paths, last full run 2 slices ago — PASS
+  Critic calibration: 8 slices since last run (threshold hit — consider running)
+
+  Recommended next action: complete task 4 (thumbnail), then task 5, then /validate-slice.</code></pre>
+
+      <h3>Resume exactly where you left off</h3>
+
+<pre><code><span class="tok-kw">You</span>: continue /build-slice
+
+<span class="tok-kw">Claude</span>: [reads mission-brief + design + critique + current build-log + milestone.md]
+
+  Resuming at task 4. Creating src/services/thumbnail.py.
+
+  Plan for remaining tasks (approved in session 1, re-stated for clarity):
+    Task 4: generate_thumbnail(image_bytes) → bytes (Pillow + pyheif for HEIC)
+    Task 5: integration test for auth enforcement on upload endpoint
+
+  Starting task 4...</code></pre>
+
+      <p><strong>Why this works</strong>: <code>milestone.md</code> was updated after task 3 completed (continuously during build). When session died mid-task-4-planning, the milestone already captured "3/5 complete; task 4 not started; files to edit: thumbnail.py." Resume state is explicit, not inferred.</p>
+
+      <div class="callout callout-success">
+        <svg class="callout-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
+        <div class="callout-body">
+          <h4>The whole pipeline is resume-ready</h4>
+          <p class="mb-0">Every phase file (mission-brief, design, critique, build-log, validation) is a persistence checkpoint. <code>milestone.md</code> is the index over them. Any session death loses at most the last mid-task chunk, not the whole slice.</p>
+        </div>
+      </div>
+
+      <nav class="page-nav" aria-label="Page navigation">
+        <a class="prev" href="patterns.html">
+          <div class="page-nav-label">← Back</div>
+          <div class="page-nav-title">Patterns</div>
+        </a>
+        <a class="next" href="anti-patterns.html">
+          <div class="page-nav-label">Next →</div>
+          <div class="page-nav-title">Anti-patterns &amp; FAQ</div>
+        </a>
+      </nav>
+    </article>
+  </main>
+</div>
+</body>
+</html>

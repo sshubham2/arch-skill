@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>The Five Principles — AI SDLC</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<button class="mobile-menu-btn" aria-label="Open menu" onclick="document.getElementById('sidebar').classList.toggle('open')">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+</button>
+<div class="site-layout">
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+      <a href="index.html"><span class="brand-mark">AI SDLC</span></a>
+      <span class="brand-sub">Tutorial</span>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-section-label">Getting Oriented</div>
+      <ul class="sidebar-nav">
+        <li><a href="index.html">Introduction</a></li>
+        <li><a href="getting-started.html">Getting Started</a></li>
+      </ul>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-section-label">Foundation</div>
+      <ul class="sidebar-nav">
+        <li><a href="principles.html" class="active">Principles</a></li>
+        <li><a href="modes.html">Three Modes</a></li>
+        <li><a href="pipeline.html">The Pipeline</a></li>
+      </ul>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-section-label">Reference</div>
+      <ul class="sidebar-nav">
+        <li><a href="skills.html">Skills Catalog</a></li>
+        <li><a href="vault.html">Thin Vault</a></li>
+        <li><a href="graphify.html">Graphify</a></li>
+        <li><a href="patterns.html">Patterns</a></li>
+      </ul>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-section-label">In Practice</div>
+      <ul class="sidebar-nav">
+        <li><a href="examples.html">Worked Examples</a></li>
+        <li><a href="anti-patterns.html">Anti-patterns &amp; FAQ</a></li>
+      </ul>
+    </div>
+  </aside>
+  <div class="sidebar-overlay" onclick="document.getElementById('sidebar').classList.remove('open')"></div>
+
+  <main class="content">
+    <article class="page">
+      <header class="hero">
+        <span class="hero-eyebrow">Foundation · 01</span>
+        <h1>Five principles every skill traces back to.</h1>
+        <p class="lede">The rest of the pipeline is implementation detail. These are the load-bearing ideas — each one exists because a specific failure mode of AI coding assistants would swallow the project otherwise.</p>
+      </header>
+
+      <div class="toc">
+        <h4>The five</h4>
+        <ol>
+          <li><a href="#p1">Iterate per slice, not per phase</a></li>
+          <li><a href="#p2">Risk-first ordering</a></li>
+          <li><a href="#p3">Two AI personas</a></li>
+          <li><a href="#p4">Reversibility-tagged decisions</a></li>
+          <li><a href="#p5">Thin vault — AI memory, not system documentation</a></li>
+        </ol>
+      </div>
+
+      <h2 id="p1">1. Iterate per slice, not per phase</h2>
+
+      <p><strong>Principle</strong>: The unit of work is one thin vertical cut delivered end-to-end, not a horizontal step across the whole system.</p>
+
+      <p><strong>Why</strong>: You learn what to build by building. Phase-driven pipelines lock design decisions before you have evidence. By the time validation runs, the wrong thing has been built at scale. Slice-driven iteration surfaces the discovery cycle that human engineers actually use — and that AI implementers adapt to easily once the cycle is explicit.</p>
+
+      <p><strong>How</strong>: <code>/slice</code> defines the next cut. <code>/design-slice</code> scopes the spec to that cut only. <code>/build-slice</code> ships it. <code>/reflect</code> captures what reality taught you before the next cut. Each cycle = working code + updated spec.</p>
+
+      <blockquote>
+        <p>Each loop produces working code plus an updated spec. No comprehensive validation at the end — because every slice validates as it ships.</p>
+      </blockquote>
+
+      <p><strong>Counter-principle</strong>: For compliance-driven work where contracts must be defined upfront (FDA, HIPAA, banking), Heavy mode relaxes this — contracts are produced by <code>/heavy-architect</code> before any slice runs. But even then, slices remain the execution unit.</p>
+
+      <h2 id="p2">2. Risk-first ordering</h2>
+
+      <p><strong>Principle</strong>: Slice 1 is whatever retires the most uncertainty, not whatever's easiest.</p>
+
+      <p><strong>Why</strong>: Projects die from unknown-unknowns discovered late. Build the scary thing first — novel auth, unproven API, new UX pattern, cross-device sync. If it works, everything else is execution. If it doesn't, you pivot cheaply before committing to a design built on the broken assumption.</p>
+
+      <p><strong>How</strong>: <code>/triage</code> builds the risk register. <code>/slice</code> selects the next cut by risk, not dependency order. <code>/risk-spike</code> runs before design when the risk can be validated without full implementation (a 30-minute spike beats an 8-sprint rebuild).</p>
+
+      <div class="callout callout-info">
+        <svg class="callout-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s-8-4.5-8-11.8A8 8 0 0 1 12 2a8 8 0 0 1 8 8.2C20 17.5 12 22 12 22z"/></svg>
+        <div class="callout-body">
+          <h4>Origin story</h4>
+          <p class="mb-0">This principle has a scar tissue story behind it. An earlier Expense Tracker project built 8 sprints around Google Drive's <code>drive.file</code> scope before the first two-device test revealed the scope doesn't allow cross-user file reads. A 30-minute spike at design time would have caught this. Hence <code>/risk-spike</code> moved <em>before</em> any architecture work.</p>
+        </div>
+      </div>
+
+      <p><strong>Counter-principle</strong>: When risks are comparable or already retired, slice by user value. Don't manufacture risk to justify ordering.</p>
+
+      <h2 id="p3">3. Two AI personas</h2>
+
+      <p><strong>Principle</strong>: Builder produces; Critic adversarially reviews. Same underlying model, different roles and prompts.</p>
+
+      <p><strong>Why</strong>: Same AI on both sides of a quality gate is the bootstrapping problem. AI writes a spec → same AI validates the spec → same AI builds from the spec. Errors propagate silently because the validator shares the writer's blind spots.</p>
+
+      <p><strong>How</strong>: <code>/critique</code> is a separate <strong>Agent</strong> invocation with an adversarial prompt. It reads the design and attacks it: unfounded assumptions, missing edge cases, over-engineering, under-engineering, contract gaps, security gaps. The Builder only proceeds after addressing findings.</p>
+
+      <p><strong>Cost</strong>: ~20% more tokens per slice. Cheaper than building the wrong thing.</p>
+
+      <div class="pull-quote">
+        Same AI on both sides of a quality gate is the bootstrapping problem.
+      </div>
+
+      <p><strong>Failure mode to watch</strong>: Critic becomes a rubber stamp if its prompt is too mild. The prompt must explicitly instruct adversarial stance and <em>rank</em> findings, so "no issues found" is a deliberate statement, not the default. Over time, <code>/critic-calibrate</code> mines the "Missed by Critic" patterns across reflections and proposes targeted prompt updates — a feedback loop so the Critic actually improves.</p>
+
+      <h2 id="p4">4. Reversibility-tagged decisions</h2>
+
+      <p><strong>Principle</strong>: Each decision gets a reversibility tag — <code>cheap</code>, <code>expensive</code>, or <code>irreversible</code>. Cheap-to-change → lock fast. Expensive-to-change → lock late, after evidence.</p>
+
+      <p><strong>Why</strong>: Not all decisions are equal. Locking a UI color is free; locking a database schema or API contract is a migration. The original spec-driven pipelines treat all decisions the same, forcing early commitment on expensive things before evidence exists to support them.</p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Decision</th><th>Reversibility</th><th>When to lock</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>UI design tokens (colors, spacing)</td><td><span class="badge badge-success">cheap</span></td><td><code>/triage</code> or first frontend slice</td></tr>
+            <tr><td>Logging format</td><td><span class="badge badge-success">cheap</span></td><td>First slice that logs</td></tr>
+            <tr><td>Framework choice</td><td><span class="badge badge-warn">expensive</span></td><td>After <code>/discover</code> confirms team fit</td></tr>
+            <tr><td>Database choice (Postgres vs Mongo)</td><td><span class="badge badge-warn">expensive</span></td><td>After <code>/risk-spike</code> if any data model is novel</td></tr>
+            <tr><td>API contract (versioned public API)</td><td><span class="badge badge-warn">expensive</span></td><td>After 2+ slices exercise the endpoints</td></tr>
+            <tr><td>User identity model</td><td><span class="badge badge-error">irreversible</span></td><td>Only after user research / <code>/risk-spike</code></td></tr>
+            <tr><td>Tenant model (single / multi)</td><td><span class="badge badge-error">irreversible</span></td><td>Only with strong evidence</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p><strong>How</strong>: Every ADR has a <code>reversibility:</code> frontmatter field. <code>/design-slice</code> only locks expensive decisions when the slice <em>needs</em> them; cheap ones lock early to unblock work.</p>
+
+      <h2 id="p5">5. Thin vault — AI memory, not system documentation</h2>
+
+      <p><strong>Principle</strong>: The vault contains only what code can't carry: decisions and rationale (ADRs), risks and reversibility tags, slice intent + critiques + validation + reflection, project mode + concept. Everything else — components, contracts, schemas, test plans, screen catalogs — lives in code where it can't drift.</p>
+
+      <p><strong>Why</strong>: The biggest failure mode of spec-driven SDLC is spec rot. The deeper cause: trying to document what code already shows. Component descriptions, contract schemas, test plans, screen catalogs drift not because discipline is weak, but because the same fact lives in two places (code + vault) that want to diverge. The cure is fewer places, not more discipline.</p>
+
+      <div class="pull-quote">
+        The cure is fewer places, not more discipline.
+      </div>
+
+      <p><strong>Reframe</strong>: think of the vault as the <strong>AI's project memory across sessions</strong>, not the project's documentation for new readers. Different design constraints follow:</p>
+
+      <div class="split">
+        <div>
+          <h4>AI memory needs</h4>
+          <ul class="check-list">
+            <li>Decisions made (so it doesn't relitigate)</li>
+            <li>Risks identified (so it doesn't re-discover)</li>
+            <li>Slice history (so it knows what's done)</li>
+            <li>Reflections (so it learns)</li>
+          </ul>
+        </div>
+        <div>
+          <h4>AI memory does NOT need</h4>
+          <ul class="x-list">
+            <li>Every component description</li>
+            <li>Every endpoint specification</li>
+            <li>Every test plan</li>
+            <li>Anything derivable from code</li>
+          </ul>
+        </div>
+      </div>
+
+      <p><strong>The split</strong>:</p>
+
+      <blockquote>
+        <p>Code is the source of truth for "what." Vault is the source of truth for "why."</p>
+      </blockquote>
+
+      <p><strong>Heavy mode behavior</strong> (refined): compliance / regulated domains need comprehensive audit artifacts. But maintaining 30+ hand-tended markdown files in sync with living code is fool's errand — they'll drift. The honest Heavy mode: <code>/heavy-architect</code> produces only human-authored files (threat model, cost estimation, requirements, NFRs, diagrams, actor narratives). Code-derived artifacts are generated on-demand by <code>/sync</code> right before audits — from current code. Between audits they don't exist as vault files. This keeps the Thin Vault principle intact even in Heavy mode.</p>
+
+      <h2>What these principles reject</h2>
+
+      <ul>
+        <li><strong>Waterfall-as-default.</strong> The original pipeline encodes a specific theory (specs come first, exhaustively) and applies it uniformly. We treat that as one mode (Heavy), not the default.</li>
+        <li><strong>Single-AI quality gates.</strong> One AI writing and another part of the same AI validating is theater, not review.</li>
+        <li><strong>Artifact completeness as a goal.</strong> A vault with 200 files and stale claims is worse than one with 20 files that match reality.</li>
+        <li><strong>Phase gates as milestones.</strong> The only milestone is working software that a real user or device has touched.</li>
+      </ul>
+
+      <h2>What these principles are honest about</h2>
+
+      <ul>
+        <li><strong>Slice-driven has its own failure modes</strong> — losing sight of the whole, building inconsistently across slices, accumulating tech debt. <code>/reduce</code> and <code>/drift-check</code> are the counterweights, but discipline is still required.</li>
+        <li><strong>Two-persona costs tokens</strong> — and the Critic isn't perfect. Calibration happens over time by tracking <code>/reflect</code>'s "critic calibration" section and running <code>/critic-calibrate</code> periodically.</li>
+        <li><strong>Heavy mode exists because these principles don't always fit</strong> — compliance domains genuinely need upfront contracts. Don't force slice-driven where it's wrong.</li>
+      </ul>
+
+      <nav class="page-nav" aria-label="Page navigation">
+        <a class="prev" href="getting-started.html">
+          <div class="page-nav-label">← Back</div>
+          <div class="page-nav-title">Getting Started</div>
+        </a>
+        <a class="next" href="modes.html">
+          <div class="page-nav-label">Next →</div>
+          <div class="page-nav-title">Three Modes</div>
+        </a>
+      </nav>
+    </article>
+  </main>
+</div>
+</body>
+</html>

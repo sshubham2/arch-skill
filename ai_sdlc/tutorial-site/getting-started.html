@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Getting Started — AI SDLC</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<button class="mobile-menu-btn" aria-label="Open menu" onclick="document.getElementById('sidebar').classList.toggle('open')">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+</button>
+<div class="site-layout">
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+      <a href="index.html"><span class="brand-mark">AI SDLC</span></a>
+      <span class="brand-sub">Tutorial</span>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-section-label">Getting Oriented</div>
+      <ul class="sidebar-nav">
+        <li><a href="index.html">Introduction</a></li>
+        <li><a href="getting-started.html" class="active">Getting Started</a></li>
+      </ul>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-section-label">Foundation</div>
+      <ul class="sidebar-nav">
+        <li><a href="principles.html">Principles</a></li>
+        <li><a href="modes.html">Three Modes</a></li>
+        <li><a href="pipeline.html">The Pipeline</a></li>
+      </ul>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-section-label">Reference</div>
+      <ul class="sidebar-nav">
+        <li><a href="skills.html">Skills Catalog</a></li>
+        <li><a href="vault.html">Thin Vault</a></li>
+        <li><a href="graphify.html">Graphify</a></li>
+        <li><a href="patterns.html">Patterns</a></li>
+      </ul>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-section-label">In Practice</div>
+      <ul class="sidebar-nav">
+        <li><a href="examples.html">Worked Examples</a></li>
+        <li><a href="anti-patterns.html">Anti-patterns &amp; FAQ</a></li>
+      </ul>
+    </div>
+  </aside>
+  <div class="sidebar-overlay" onclick="document.getElementById('sidebar').classList.remove('open')"></div>
+
+  <main class="content">
+    <article class="page">
+      <header class="hero">
+        <span class="hero-eyebrow">Installation and First Project</span>
+        <h1>Getting Started</h1>
+        <p class="lede">From zero to a working AI SDLC project in about ten minutes. Install the skills once, open a project with <code>/triage</code> or <code>/adopt</code>, let it configure everything.</p>
+      </header>
+
+      <div class="toc">
+        <h4>On this page</h4>
+        <ol>
+          <li><a href="#prerequisites">Prerequisites</a></li>
+          <li><a href="#install-skills">Install the skills</a></li>
+          <li><a href="#install-graphify">Install graphify integration</a></li>
+          <li><a href="#first-project">Open your first project</a></li>
+          <li><a href="#verify">Verify the install</a></li>
+          <li><a href="#whats-next">What's next</a></li>
+        </ol>
+      </div>
+
+      <h2 id="prerequisites">1. Prerequisites</h2>
+
+      <p>AI SDLC is built for <strong>Claude Code</strong>. Each pipeline step is a Claude Code skill — a directory with a <code>SKILL.md</code> file containing frontmatter and instructions. When the skills live at <code>~/.claude/skills/&lt;name&gt;/</code>, Claude Code can invoke them with <code>/&lt;name&gt;</code>.</p>
+
+      <ul>
+        <li><strong>Claude Code</strong>: installed and working</li>
+        <li><strong>Graphify</strong>: installable via pip; <a href="https://github.com/safishamsi/graphify" target="_blank" rel="noopener">safishamsi/graphify</a> on GitHub</li>
+        <li><strong>Git</strong>: for the auto-installed post-commit hook that keeps the knowledge graph fresh</li>
+        <li><strong>A shared Python venv</strong> (recommended): so graphify's language grammars are available project-wide</li>
+      </ul>
+
+      <h2 id="install-skills">2. Install the skills</h2>
+
+      <p>The AI SDLC source lives at <code>~/ai_sdlc/</code>. The skills are at <code>~/ai_sdlc/skills/&lt;name&gt;/SKILL.md</code>. Copy them into Claude Code's skills directory so they're discoverable:</p>
+
+<pre><code><span class="tok-comm"># PowerShell on Windows</span>
+<span class="tok-kw">Copy-Item</span> -<span class="tok-var">Recurse</span> C:\Users\sshub\ai_sdlc\skills\* C:\Users\sshub\.claude\skills\
+
+<span class="tok-comm"># bash (including Git Bash on Windows)</span>
+<span class="tok-kw">cp</span> -r ~/ai_sdlc/skills/* ~/.claude/skills/</code></pre>
+
+      <p>That copies all 20 skill directories. Verify:</p>
+
+<pre><code><span class="tok-kw">ls</span> ~/.claude/skills/ | <span class="tok-fn">wc</span> -l
+<span class="tok-comm"># Should show 20 new entries (plus whatever you already had)</span></code></pre>
+
+      <div class="callout callout-info">
+        <svg class="callout-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+        <div class="callout-body">
+          <h4>The /spike vs /risk-spike note</h4>
+          <p class="mb-0">This pipeline's spike skill is named <code>risk-spike</code> — not <code>spike</code> — to avoid colliding with an existing <code>spike</code> skill that may be in <code>~/.claude/skills/spike/</code> (from the original system-design pipeline). Both can coexist. <code>/spike</code> runs after <code>/architect</code> in the original pipeline; <code>/risk-spike</code> runs <strong>before any design</strong> in AI SDLC. Different timing, different skill.</p>
+        </div>
+      </div>
+
+      <h2 id="install-graphify">3. Install graphify integration</h2>
+
+      <p>Graphify is the multi-modal knowledge graph layer that every skill queries. It builds an AST + semantic graph over your code, docs, research papers, and even videos. You usually don't install it manually — <code>/triage</code> and <code>/adopt</code> both offer to install it when they open a project.</p>
+
+      <p>To do it manually ahead of time:</p>
+
+<pre><code><span class="tok-kw">pip install</span> graphify
+graphify install                   <span class="tok-comm"># register base skill</span>
+graphify claude install            <span class="tok-comm"># CLAUDE.md + PreToolUse hook</span>
+graphify hook install              <span class="tok-comm"># git post-commit hooks</span></code></pre>
+
+      <p>Graphify's <strong>PreToolUse hook</strong> is where most of the leverage comes from. Every Glob or Grep Claude Code runs gets intercepted and redirected through <code>graphify-out/GRAPH_REPORT.md</code> — a one-page digest of god nodes, communities, and surprising connections. Structural search instead of keyword scanning. Roughly 71.5× fewer tokens per query on mixed corpora.</p>
+
+      <p>Full detail: see <a href="graphify.html">Graphify Integration</a>.</p>
+
+      <h2 id="first-project">4. Open your first project</h2>
+
+      <p>Two openers. Pick based on whether code already exists:</p>
+
+      <div class="split">
+        <div class="card">
+          <h4 class="mt-0">Greenfield (no code yet)</h4>
+          <p><code>/triage</code> opens a fresh project. It asks ~5 questions, picks a mode, builds the initial risk register, generates a small <code>./CLAUDE.md</code> for discipline, and tells you what to run next.</p>
+          <pre style="margin-top: 1rem;"><code><span class="tok-kw">/triage</span> <span class="tok-str">"household expense tracker — web app, two users share data"</span></code></pre>
+          <p class="small muted" style="margin-bottom: 0;">Or pre-declare the mode to skip the mode-selection questions: <code>/triage MINIMAL "..."</code>.</p>
+        </div>
+
+        <div class="card">
+          <h4 class="mt-0">Brownfield (existing codebase)</h4>
+          <p><code>/adopt</code> opens an existing project. It scans your code with graphify, asks brownfield-specific questions (maturity, pain points, next feature), reverse-engineers an initial vault, and generates brownfield-aware CLAUDE.md rules.</p>
+          <pre style="margin-top: 1rem;"><code><span class="tok-kw">/adopt</span> STANDARD</code></pre>
+          <p class="small muted" style="margin-bottom: 0;">Use <strong>instead of</strong> <code>/triage</code>, not in addition.</p>
+        </div>
+      </div>
+
+      <h2 id="verify">5. Verify the install</h2>
+
+      <p>After <code>/triage</code> or <code>/adopt</code> completes, your project should have:</p>
+
+      <ul class="check-list">
+        <li><code>./CLAUDE.md</code> — small file (~20 lines) with the hard rule and vault discipline</li>
+        <li><code>architecture/triage.md</code> — mode + rationale + pipeline path</li>
+        <li><code>architecture/concept.md</code> — 1-page "what and who"</li>
+        <li><code>architecture/risk-register.md</code> — initial risks with reversibility tags</li>
+        <li><code>architecture/decisions/</code> — empty folder ready for ADRs</li>
+        <li><code>architecture/slices/</code> — empty folder ready for slice folders</li>
+        <li><code>graphify-out/</code> — if integration installed: <code>GRAPH_REPORT.md</code> and <code>graph.json</code></li>
+      </ul>
+
+      <p>Run <code>/status</code> for a macro-state view:</p>
+
+<pre><code><span class="tok-kw">/status</span></code></pre>
+
+      <p>You should see the mode, any active slice, risk exposure, regression health (empty at first), Critic calibration status, and a recommended next action. On a fresh project, the recommended next is usually <code>/slice</code> or <code>/risk-spike</code> depending on what <code>/triage</code> flagged.</p>
+
+      <h2 id="whats-next">6. What's next</h2>
+
+      <p>Now that the project is opened, the per-slice loop begins. For a typical Standard-mode project:</p>
+
+      <div class="flow">
+        <span class="flow-node accent">/slice</span>
+        <span class="flow-arrow">→</span>
+        <span class="flow-node">/design-slice</span>
+        <span class="flow-arrow">→</span>
+        <span class="flow-node">/critique</span>
+        <span class="flow-arrow">→</span>
+        <span class="flow-node">/build-slice</span>
+        <span class="flow-arrow">→</span>
+        <span class="flow-node">/validate-slice</span>
+        <span class="flow-arrow">→</span>
+        <span class="flow-node">/reflect</span>
+      </div>
+
+      <p>Each slice takes roughly 4–6 hours end-to-end in Standard mode, 3–4 hours in Minimal. When the slice completes, <code>/reflect</code> auto-archives it and the next <code>/slice</code> takes over.</p>
+
+      <p>For the details of each step, jump to:</p>
+      <ul>
+        <li><a href="principles.html">Principles</a> — the ideas each skill encodes</li>
+        <li><a href="pipeline.html">The Pipeline</a> — the flow as a whole</li>
+        <li><a href="skills.html">Skills Catalog</a> — reference for all 20 skills</li>
+        <li><a href="examples.html">Worked Examples</a> — see a real slice from start to finish</li>
+      </ul>
+
+      <div class="callout callout-success">
+        <svg class="callout-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
+        <div class="callout-body">
+          <h4>First-slice tip</h4>
+          <p class="mb-0">Make slice 1 the thing that retires the <em>most risk</em>, not the thing that's easiest. If you're worried about cross-device sync, build that first. If you're worried about OCR accuracy, spike that first. The pipeline calls this "risk-first ordering" — and it's the difference between shipping in eight sprints and discovering in week 9 that your whole design was built on a broken assumption.</p>
+        </div>
+      </div>
+
+      <nav class="page-nav" aria-label="Page navigation">
+        <a class="prev" href="index.html">
+          <div class="page-nav-label">← Back</div>
+          <div class="page-nav-title">Introduction</div>
+        </a>
+        <a class="next" href="principles.html">
+          <div class="page-nav-label">Next →</div>
+          <div class="page-nav-title">The Five Principles</div>
+        </a>
+      </nav>
+    </article>
+  </main>
+</div>
+</body>
+</html>

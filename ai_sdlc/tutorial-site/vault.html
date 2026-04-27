@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Thin Vault — AI SDLC</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<button class="mobile-menu-btn" aria-label="Open menu" onclick="document.getElementById('sidebar').classList.toggle('open')">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+</button>
+<div class="site-layout">
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand"><a href="index.html"><span class="brand-mark">AI SDLC</span></a><span class="brand-sub">Tutorial</span></div>
+    <div class="sidebar-section"><div class="sidebar-section-label">Getting Oriented</div><ul class="sidebar-nav"><li><a href="index.html">Introduction</a></li><li><a href="getting-started.html">Getting Started</a></li></ul></div>
+    <div class="sidebar-section"><div class="sidebar-section-label">Foundation</div><ul class="sidebar-nav"><li><a href="principles.html">Principles</a></li><li><a href="modes.html">Three Modes</a></li><li><a href="pipeline.html">The Pipeline</a></li></ul></div>
+    <div class="sidebar-section"><div class="sidebar-section-label">Reference</div><ul class="sidebar-nav"><li><a href="skills.html">Skills Catalog</a></li><li><a href="vault.html" class="active">Thin Vault</a></li><li><a href="graphify.html">Graphify</a></li><li><a href="patterns.html">Patterns</a></li></ul></div>
+    <div class="sidebar-section"><div class="sidebar-section-label">In Practice</div><ul class="sidebar-nav"><li><a href="examples.html">Worked Examples</a></li><li><a href="anti-patterns.html">Anti-patterns &amp; FAQ</a></li></ul></div>
+  </aside>
+  <div class="sidebar-overlay" onclick="document.getElementById('sidebar').classList.remove('open')"></div>
+
+  <main class="content">
+    <article class="page">
+      <header class="hero">
+        <span class="hero-eyebrow">Reference · 05</span>
+        <h1>Code is the truth for "what." The vault is the truth for "why."</h1>
+        <p class="lede">The thin vault is the principle that matters most. Most spec-driven pipelines fail because the same fact lives in two places — code and a markdown file — that want to diverge. The fix is fewer places, not more discipline.</p>
+      </header>
+
+      <div class="pull-quote">
+        The cure for spec rot is fewer places, not more discipline.
+      </div>
+
+      <h2>What lives in the vault</h2>
+
+      <p>The vault at <code>architecture/</code> contains <strong>only what code can't carry</strong>: decisions and their rationale, risks, slice memory, and project-level context. Everything else lives in the codebase.</p>
+
+      <div class="card">
+        <pre style="background: transparent; color: var(--color-text-primary); box-shadow: none; padding: 0; margin: 0; font-size: 0.9375rem; line-height: 1.65;">
+<span class="tok-path">architecture/</span>
+  <span class="tok-path">CLAUDE.md</span>              <span class="tok-comm"># small (~20 lines): hard rule + vault discipline</span>
+  <span class="tok-path">triage.md</span>               <span class="tok-comm"># mode + rationale + initial pipeline path</span>
+  <span class="tok-path">concept.md</span>              <span class="tok-comm"># what + who + constraints (one file)</span>
+  <span class="tok-path">risk-register.md</span>        <span class="tok-comm"># running risks + reversibility tags + spike status</span>
+  <span class="tok-path">shippability.md</span>         <span class="tok-comm"># regression catalog (one entry per slice)</span>
+  <span class="tok-path">lessons-learned.md</span>      <span class="tok-comm"># accumulated insights, chronological</span>
+  <span class="tok-path">drift-log.md</span>            <span class="tok-comm"># drift events + resolutions</span>
+  <span class="tok-path">changelog.md</span>            <span class="tok-comm"># pipeline-bypass log, if any</span>
+  <span class="tok-path">critic-calibration-log.md</span> <span class="tok-comm"># /critic-calibrate audit trail</span>
+
+  <span class="tok-path">decisions/</span>              <span class="tok-comm"># ADRs — the WHY of expensive decisions</span>
+    <span class="tok-path">ADR-001-*.md</span>          <span class="tok-comm">#   each tagged: reversibility, slice, status</span>
+
+  <span class="tok-path">spikes/</span>                 <span class="tok-comm"># /risk-spike outputs</span>
+    <span class="tok-path">spike-*.md</span>
+
+  <span class="tok-path">slices/</span>                 <span class="tok-comm"># THE CORE</span>
+    <span class="tok-path">_index.md</span>              <span class="tok-comm"># THE lookup: active + recent-10 + aggregated lessons</span>
+    <span class="tok-path">slice-NNN-&lt;name&gt;/</span>     <span class="tok-comm"># ACTIVE slices only (no reflection.md yet)</span>
+      <span class="tok-path">milestone.md</span>          <span class="tok-comm"># rolling state (stage, next-action, progress, on-resume)</span>
+      <span class="tok-path">mission-brief.md</span>      <span class="tok-comm"># intent + ACs + risk-tier + critic-required + gates</span>
+      <span class="tok-path">design.md</span>             <span class="tok-comm"># just-enough — references code locations</span>
+      <span class="tok-path">critique.md</span>           <span class="tok-comm"># Critic's review + responses (or "skipped")</span>
+      <span class="tok-path">build-log.md</span>          <span class="tok-comm"># what was built + verification results</span>
+      <span class="tok-path">validation.md</span>         <span class="tok-comm"># per-AC PASS/FAIL + shippability catalog results</span>
+
+    <span class="tok-path">archive/</span>               <span class="tok-comm"># ALL completed slices (auto-moved by /reflect)</span>
+      <span class="tok-path">_index.md</span>            <span class="tok-comm"># full chronological catalog</span>
+      <span class="tok-path">slice-001-&lt;name&gt;/</span>   <span class="tok-comm"># frozen history (milestone.md frozen as "complete")</span>
+
+  <span class="tok-path">user-tests/</span>             <span class="tok-comm"># B2C only — real-user session notes</span>
+</pre>
+      </div>
+
+      <h2>What deliberately does NOT live in the vault</h2>
+
+      <p>These are "what" (code knows), not "why" (vault knows):</p>
+
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Traditional vault file</th><th>Why dropped</th><th>Where to find it instead</th></tr></thead>
+          <tbody>
+            <tr>
+              <td><code>components/&lt;name&gt;.md</code></td>
+              <td>Reads the code</td>
+              <td><code>graphify explain "&lt;module&gt;"</code> or direct read</td>
+            </tr>
+            <tr>
+              <td><code>contracts/&lt;endpoint&gt;.md</code></td>
+              <td>Auto-derivable</td>
+              <td>OpenAPI spec / Pydantic models / type defs</td>
+            </tr>
+            <tr>
+              <td><code>schemas/&lt;entity&gt;.md</code></td>
+              <td>Data model is truth</td>
+              <td>DB migrations / ORM models</td>
+            </tr>
+            <tr>
+              <td><code>test-plan/&lt;area&gt;.md</code></td>
+              <td>Tests are the plan</td>
+              <td>The test files themselves + shippability.md</td>
+            </tr>
+            <tr>
+              <td><code>frontend/screens.md</code></td>
+              <td>Code structure shows screens</td>
+              <td>Route definitions / page components</td>
+            </tr>
+            <tr>
+              <td><code>actors/&lt;actor&gt;.md</code></td>
+              <td>Inline-ish in concept.md (Standard)</td>
+              <td>concept.md's "Actors" section (Heavy keeps separate files)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2>The principle in one sentence</h2>
+
+      <blockquote>
+        <p>Code is the source of truth for "what." Vault is the source of truth for "why."</p>
+      </blockquote>
+
+      <p>If a fact is derivable from code (a component's public surface, an endpoint's schema, the data model, the test list), it doesn't belong in the vault. If a fact is <em>not</em> derivable (why we chose Library X over Y, what risks we're hedging, what the slice was trying to accomplish), it belongs <em>only</em> in the vault — because code can't carry it.</p>
+
+      <h2>Reframe: the vault is AI memory, not documentation</h2>
+
+      <p>The vault isn't documentation for a new reader. It's the AI's <strong>project memory across sessions</strong>. Different design constraints follow from this reframe.</p>
+
+      <div class="split">
+        <div>
+          <h4>AI memory needs</h4>
+          <ul class="check-list">
+            <li>Decisions made (so it doesn't relitigate)</li>
+            <li>Risks identified (so it doesn't re-discover)</li>
+            <li>Slice history (so it knows what's done)</li>
+            <li>Reflections (so it learns and patterns are surfaced)</li>
+            <li>Regression catalog (so it doesn't break past work)</li>
+          </ul>
+        </div>
+        <div>
+          <h4>AI memory does NOT need</h4>
+          <ul class="x-list">
+            <li>Every component description</li>
+            <li>Every endpoint specification</li>
+            <li>Every test plan</li>
+            <li>System overview for a new human reader</li>
+            <li>Anything derivable from the codebase it has access to</li>
+          </ul>
+        </div>
+      </div>
+
+      <h2>Heavy mode: refined, not bloated</h2>
+
+      <p>Compliance domains (HIPAA, PCI, SOC2, GDPR) need comprehensive audit artifacts — components, contracts, schemas, threat models — as part of the audit trail. The naive approach: hand-tend 30+ markdown files and hope they stay in sync. The reality: they drift. That's why prior versions of this pipeline had drift problems; and it's what <code>/sync</code> fixes.</p>
+
+      <p>The honest Heavy mode:</p>
+
+      <ul>
+        <li><strong>Human-authored files (persistent)</strong>: threat-model.md, cost-estimation.md, requirements.md, non-functional.md, diagrams.md, actors/*. These are irreducibly "why" — human rationale that code can't express.</li>
+        <li><strong>Code-derived views (on-demand)</strong>: components/*.md, contracts/*.md, schemas/*.md. These are generated fresh by <code>/sync</code> before an audit. Between audits they don't exist. Always generated from current code, so they always match.</li>
+      </ul>
+
+      <div class="callout callout-success">
+        <svg class="callout-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
+        <div class="callout-body">
+          <h4>Thin-vault principle preserved across all three modes</h4>
+          <p class="mb-0">Minimal and Standard: thin vault is the default. Heavy mode: thin vault + human-authored files (for the "why" of compliance) + on-demand generator for code-derived files (for the "what" at audit time). In all three modes, the code is the source of truth for "what" and the vault stores only "why."</p>
+        </div>
+      </div>
+
+      <h2>Drift-check and the small surface</h2>
+
+      <p>A thinner vault has less surface to drift. <code>/drift-check</code> runs at pre-commit time (target &lt;1 second) and only checks the small set of claims the vault actually makes:</p>
+
+      <ul>
+        <li>ADR-claimed libraries still in <code>pyproject.toml</code> / <code>package.json</code> / <code>go.mod</code></li>
+        <li>Slice <code>design.md</code> referenced file paths still exist</li>
+        <li>Risk-register "RETIRED" claims still valid (the retiring spike or slice actually shipped)</li>
+        <li>Mission-brief must-not-defer items present in the code</li>
+      </ul>
+
+      <p>Skips <code>slices/archive/</code> entirely — those slices shipped; their claims are historical artifacts, not live assertions about current code.</p>
+
+      <h2>Scaling to hundreds of slices</h2>
+
+      <p>At project-year-2, a long-running Standard-mode project can easily have 150+ slices. Three mechanisms keep the working set small:</p>
+
+      <div class="walkthrough">
+        <div class="walkthrough-step">
+          <div class="walkthrough-num">1</div>
+          <div class="walkthrough-body">
+            <h4>Auto-archive via /reflect</h4>
+            <p>When a slice completes, <code>/reflect</code> moves its folder to <code>slices/archive/</code>. <code>slices/</code> contains only active slices. Scan-time for <code>/drift-check</code> / <code>/critique</code> / <code>/slice</code> stays small regardless of total slice count.</p>
+          </div>
+        </div>
+        <div class="walkthrough-step">
+          <div class="walkthrough-num">2</div>
+          <div class="walkthrough-body">
+            <h4>_index.md as lookup</h4>
+            <p><code>slices/_index.md</code> holds the recent-10 catalog + aggregated lessons from recent reflections + pointer to <code>archive/_index.md</code> for the full chronological list. It's the single file Claude reads to orient on past work, instead of scanning every slice folder.</p>
+          </div>
+        </div>
+        <div class="walkthrough-step">
+          <div class="walkthrough-num">3</div>
+          <div class="walkthrough-body">
+            <h4>Semantic archive retrieval via graphify</h4>
+            <p>For cross-reference across the full archive — e.g., "did we learn something relevant in slice-008 that applies here, now at slice-108?" — <code>graphify query "past lessons about &lt;topic&gt;"</code> does a semantic search over all archived reflections. The recent-10 covers nearby history; the semantic query catches long-archived matches. See <a href="graphify.html">Graphify</a>.</p>
+          </div>
+        </div>
+      </div>
+
+      <nav class="page-nav" aria-label="Page navigation">
+        <a class="prev" href="skills.html">
+          <div class="page-nav-label">← Back</div>
+          <div class="page-nav-title">Skills Catalog</div>
+        </a>
+        <a class="next" href="graphify.html">
+          <div class="page-nav-label">Next →</div>
+          <div class="page-nav-title">Graphify Integration</div>
+        </a>
+      </nav>
+    </article>
+  </main>
+</div>
+</body>
+</html>

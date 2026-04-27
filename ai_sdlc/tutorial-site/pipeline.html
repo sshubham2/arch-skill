@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>The Pipeline — AI SDLC</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<button class="mobile-menu-btn" aria-label="Open menu" onclick="document.getElementById('sidebar').classList.toggle('open')">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+</button>
+<div class="site-layout">
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand"><a href="index.html"><span class="brand-mark">AI SDLC</span></a><span class="brand-sub">Tutorial</span></div>
+    <div class="sidebar-section"><div class="sidebar-section-label">Getting Oriented</div><ul class="sidebar-nav"><li><a href="index.html">Introduction</a></li><li><a href="getting-started.html">Getting Started</a></li></ul></div>
+    <div class="sidebar-section"><div class="sidebar-section-label">Foundation</div><ul class="sidebar-nav"><li><a href="principles.html">Principles</a></li><li><a href="modes.html">Three Modes</a></li><li><a href="pipeline.html" class="active">The Pipeline</a></li></ul></div>
+    <div class="sidebar-section"><div class="sidebar-section-label">Reference</div><ul class="sidebar-nav"><li><a href="skills.html">Skills Catalog</a></li><li><a href="vault.html">Thin Vault</a></li><li><a href="graphify.html">Graphify</a></li><li><a href="patterns.html">Patterns</a></li></ul></div>
+    <div class="sidebar-section"><div class="sidebar-section-label">In Practice</div><ul class="sidebar-nav"><li><a href="examples.html">Worked Examples</a></li><li><a href="anti-patterns.html">Anti-patterns &amp; FAQ</a></li></ul></div>
+  </aside>
+  <div class="sidebar-overlay" onclick="document.getElementById('sidebar').classList.remove('open')"></div>
+
+  <main class="content">
+    <article class="page">
+      <header class="hero">
+        <span class="hero-eyebrow">Foundation · 03</span>
+        <h1>The flow from idea to shipped slice.</h1>
+        <p class="lede">Twenty skills, one rhythm. <code>/triage</code> or <code>/adopt</code> opens the project; then the per-slice loop runs until there's nothing left to build.</p>
+      </header>
+
+      <h2>Macro shape</h2>
+
+      <p>Every project follows the same phased flow. Modes adjust the ceremony; the shape is the same.</p>
+
+      <div class="card" style="padding: var(--space-6);">
+        <strong>Phase 0 — Open</strong>
+        <div class="flow">
+          <span class="flow-node accent">/triage</span>
+          <span class="muted">or</span>
+          <span class="flow-node accent">/adopt</span>
+          <span class="flow-arrow">→</span>
+          <span class="flow-node">/status</span>
+          <small class="muted" style="margin-left: var(--space-3);">orientation</small>
+        </div>
+
+        <div style="margin-top: var(--space-4);"></div>
+        <strong>Phase 1 — Discovery</strong>
+        <div class="flow">
+          <span class="flow-node">/discover</span>
+          <span class="flow-arrow">→</span>
+          <span class="flow-node">/risk-spike</span>
+          <span class="flow-arrow">→</span>
+          <span class="flow-node">/heavy-architect</span>
+          <small class="muted" style="margin-left: var(--space-2);">(Heavy only)</small>
+          <span class="flow-arrow">→</span>
+          <span class="flow-node">/user-test</span>
+          <small class="muted" style="margin-left: var(--space-2);">(B2C)</small>
+        </div>
+
+        <div style="margin-top: var(--space-4);"></div>
+        <strong>Phase 2 — Per-slice build loop</strong>
+        <div class="flow-loop">
+          <span class="flow-loop-label">loop</span>
+          <span class="flow-node">/slice</span>
+          <span class="flow-arrow">→</span>
+          <span class="flow-node">/design-slice</span>
+          <span class="flow-arrow">→</span>
+          <span class="flow-node">/critique</span>
+          <span class="flow-arrow">→</span>
+          <span class="flow-node">/build-slice</span>
+          <span class="flow-arrow">→</span>
+          <span class="flow-node">/validate-slice</span>
+          <span class="flow-arrow">→</span>
+          <span class="flow-node">/reflect</span>
+          <span class="flow-arrow">↻</span>
+        </div>
+
+        <div style="margin-top: var(--space-4);"></div>
+        <strong>Phase 3 — Finalize + Maintenance</strong>
+        <div class="flow">
+          <span class="flow-node">/commit-slice</span>
+          <span class="flow-arrow">·</span>
+          <span class="flow-node">/drift-check</span>
+          <span class="flow-arrow">·</span>
+          <span class="flow-node">/sync</span>
+          <small class="muted" style="margin-left: var(--space-2);">(Heavy)</small>
+          <span class="flow-arrow">·</span>
+          <span class="flow-node">/reduce</span>
+          <span class="flow-arrow">·</span>
+          <span class="flow-node">/archive</span>
+          <span class="flow-arrow">·</span>
+          <span class="flow-node">/critic-calibrate</span>
+        </div>
+
+        <div style="margin-top: var(--space-4);"></div>
+        <strong>Specialty</strong>
+        <div class="flow">
+          <span class="flow-node">/repro</span>
+          <small class="muted">before a bug-fix slice</small>
+        </div>
+      </div>
+
+      <h2>The per-slice rhythm</h2>
+
+      <p>Most of the pipeline's time is spent in the inner loop. Each slice is a ≤1-day vertical cut — design through reflection — producing working code plus a small, durable memory of why it was built that way.</p>
+
+      <div class="walkthrough">
+        <div class="walkthrough-step">
+          <div class="walkthrough-num">1</div>
+          <div class="walkthrough-body">
+            <h4><code>/slice</code> — define the next cut</h4>
+            <p>Actively recommends top 3–5 candidates from the risk register, recent deferrals/discoveries, unbuilt concept scope, and aggregated lessons. Scores each on risk-retired, user-value, unblocks-future, effort. Presents a ranked <strong>🏆 recommended</strong> candidate. You accept, pick alternative, or describe your own. Output: 1-page <code>mission-brief.md</code> + initial <code>milestone.md</code>.</p>
+          </div>
+        </div>
+        <div class="walkthrough-step">
+          <div class="walkthrough-num">2</div>
+          <div class="walkthrough-body">
+            <h4><code>/design-slice</code> — just-enough spec</h4>
+            <p>Queries graphify for affected-area context (<code>graphify explain</code>, <code>graphify path</code>). Writes <code>design.md</code> referencing code locations (doesn't duplicate code in vault). Locks reversibility-tagged ADRs only for decisions this slice needs.</p>
+          </div>
+        </div>
+        <div class="walkthrough-step">
+          <div class="walkthrough-num">3</div>
+          <div class="walkthrough-body">
+            <h4><code>/critique</code> — adversarial review (Standard &amp; Heavy)</h4>
+            <p>Spawns a separate Agent with an adversarial prompt. Attacks design along 7 dimensions (assumptions, edge cases, security, contracts, drift, over/under-engineering). Produces blockers/majors/minors. Builder addresses all blockers + majors before build. <strong>Skippable</strong> for low-tier slices that don't touch auth/contracts/data/multi-device/external-integrations.</p>
+          </div>
+        </div>
+        <div class="walkthrough-step">
+          <div class="walkthrough-num">4</div>
+          <div class="walkthrough-body">
+            <h4><code>/build-slice</code> — plan mode + verification</h4>
+            <p>Enters plan mode, explores actual code via graphify, proposes a concrete plan with user approval. Executes task-by-task with per-task verification, mid-slice smoke gate at ~50%, pre-finish gate (all ACs pass + must-not-defer addressed + drift-check clean). Updates <code>milestone.md</code> continuously for session-resume safety.</p>
+          </div>
+        </div>
+        <div class="walkthrough-step">
+          <div class="walkthrough-num">5</div>
+          <div class="walkthrough-body">
+            <h4><code>/validate-slice</code> — reality check</h4>
+            <p>Real device, real user, real data — not "tests pass." Per-AC PASS/FAIL with evidence. Then runs the <strong>shippability catalog</strong>: every past slice's critical-path test. Any regression blocks <code>/reflect</code> until fixed or explicitly deferred.</p>
+          </div>
+        </div>
+        <div class="walkthrough-step">
+          <div class="walkthrough-num">6</div>
+          <div class="walkthrough-body">
+            <h4><code>/reflect</code> — capture what reality taught you</h4>
+            <p>Categories: <em>validated</em> / <em>corrected</em> / <em>discovered</em> / <em>deferred</em>. Updates vault (risk register, superseded ADRs) and Critic-calibration data. Appends one entry to the shippability catalog. Refreshes graphify. Auto-archives the slice to <code>slices/archive/</code>.</p>
+          </div>
+        </div>
+      </div>
+
+      <h2>The complete skill catalog</h2>
+
+      <p>20 skills organized by phase. Details per skill on <a href="skills.html">Skills Catalog</a>.</p>
+
+      <h3>Phase 0 · Open the project</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Skill</th><th>When</th><th>Purpose</th></tr></thead>
+          <tbody>
+            <tr><td><code>/triage</code></td><td>Greenfield</td><td>Pick mode, scope pipeline, build risk register, generate project CLAUDE.md</td></tr>
+            <tr><td><code>/adopt</code></td><td>Brownfield</td><td>Scan existing code via graphify, reverse-engineer initial vault, brownfield-aware CLAUDE.md</td></tr>
+            <tr><td><code>/status</code></td><td>Anytime</td><td>Macro-state summary. Session-start orientation. Reads <code>milestone.md</code> for active slice</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Phase 1 · Discovery</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Skill</th><th>Modes</th><th>Purpose</th></tr></thead>
+          <tbody>
+            <tr><td><code>/discover</code></td><td><span class="badge">all</span></td><td>Concept + users + tech-constraint exploration</td></tr>
+            <tr><td><code>/risk-spike</code></td><td><span class="badge">all</span></td><td>Validate risky assumptions with throwaway code before any design</td></tr>
+            <tr><td><code>/heavy-architect</code></td><td><span class="badge badge-mode-heavy">Heavy only</span></td><td>Upfront human-authored vault (threat model, NFRs, diagrams). Code-derived files via /sync on-demand</td></tr>
+            <tr><td><code>/user-test</code></td><td><span class="badge">Std, Heavy</span></td><td>Real-user validation gate. Mockup / prototype / slice on a real person</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Phase 2 · Per-slice loop</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Skill</th><th>Purpose</th></tr></thead>
+          <tbody>
+            <tr><td><code>/slice</code></td><td>Define the next cut with ranked recommendations + risk-tier assignment</td></tr>
+            <tr><td><code>/design-slice</code></td><td>Just-enough spec referencing code locations; not full architecture</td></tr>
+            <tr><td><code>/critique</code></td><td>Adversarial review by separate Agent (skippable for low-tier slices)</td></tr>
+            <tr><td><code>/build-slice</code></td><td>Plan mode + verification gates + continuous milestone updates</td></tr>
+            <tr><td><code>/validate-slice</code></td><td>Real-environment check + shippability catalog regression run</td></tr>
+            <tr><td><code>/reflect</code></td><td>Capture learnings, update vault, auto-archive the slice</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Phase 3 · Finalize + Maintenance</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Skill</th><th>Modes</th><th>Purpose</th></tr></thead>
+          <tbody>
+            <tr><td><code>/commit-slice</code></td><td><span class="badge">all</span></td><td>Audit-grade commit message from mission-brief / build-log / validation / ADRs</td></tr>
+            <tr><td><code>/drift-check</code></td><td><span class="badge">all</span></td><td>Detect vault/code drift (pre-commit hook ready)</td></tr>
+            <tr><td><code>/sync</code></td><td><span class="badge badge-mode-heavy">Heavy only</span></td><td>On-demand generator for code-derived views (components, contracts, schemas) before audits</td></tr>
+            <tr><td><code>/reduce</code></td><td><span class="badge">all</span></td><td>Complexity budget — propose a simplification slice when vault or code bloats</td></tr>
+            <tr><td><code>/archive</code></td><td><span class="badge">all</span></td><td>Maintain slices/_index.md (auto-triggered by /reflect); rebuild stale indexes</td></tr>
+            <tr><td><code>/critic-calibrate</code></td><td><span class="badge">all</span></td><td>Every 10–20 slices: analyze "Missed by Critic" patterns, propose Critic prompt updates</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Specialty</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Skill</th><th>Purpose</th></tr></thead>
+          <tbody>
+            <tr><td><code>/repro</code></td><td>Bug-fix discipline — write failing test, confirm it fails, add to shippability catalog before fix slice runs</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2>How the phases connect</h2>
+
+      <p>The connections between skills are the load-bearing part. Two that matter most:</p>
+
+      <h4>The milestone.md handoff</h4>
+      <p>Every slice skill updates <code>architecture/slices/slice-NNN-&lt;name&gt;/milestone.md</code> at phase completion. The file has explicit <code>stage</code> and <code>next-action</code> in frontmatter, plus a progress checklist and on-resume data. <code>/status</code> reads it as the primary source of active-slice state. If a session dies mid-build, the next session starts with <code>/status</code> and picks up exactly where the last left off.</p>
+
+      <h4>The shippability catalog feedback</h4>
+      <p><code>/reflect</code> appends ONE critical-path test to <code>architecture/shippability.md</code> after each slice. <code>/validate-slice</code> runs the full catalog at pre-finish. Any regression blocks the slice. Over time, the catalog accumulates into a lightweight smoke suite that catches what a full CI would catch — without needing full CI.</p>
+
+      <div class="callout">
+        <svg class="callout-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        <div class="callout-body">
+          <h4>A full Standard-mode slice takes 4–6 hours</h4>
+          <p class="mb-0">Ceremony adds up — but so does the cost of shipping a silently broken slice. Each skill exists because the alternative produces a specific, observed failure. Run the pipeline for a few slices before deciding it's too much; the ratio of ceremony to caught-mistakes usually pays itself back quickly.</p>
+        </div>
+      </div>
+
+      <nav class="page-nav" aria-label="Page navigation">
+        <a class="prev" href="modes.html">
+          <div class="page-nav-label">← Back</div>
+          <div class="page-nav-title">Three Modes</div>
+        </a>
+        <a class="next" href="skills.html">
+          <div class="page-nav-label">Next →</div>
+          <div class="page-nav-title">Skills Catalog</div>
+        </a>
+      </nav>
+    </article>
+  </main>
+</div>
+</body>
+</html>

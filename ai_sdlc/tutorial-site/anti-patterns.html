@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Anti-patterns &amp; FAQ — AI SDLC</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<button class="mobile-menu-btn" aria-label="Open menu" onclick="document.getElementById('sidebar').classList.toggle('open')">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+</button>
+<div class="site-layout">
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand"><a href="index.html"><span class="brand-mark">AI SDLC</span></a><span class="brand-sub">Tutorial</span></div>
+    <div class="sidebar-section"><div class="sidebar-section-label">Getting Oriented</div><ul class="sidebar-nav"><li><a href="index.html">Introduction</a></li><li><a href="getting-started.html">Getting Started</a></li></ul></div>
+    <div class="sidebar-section"><div class="sidebar-section-label">Foundation</div><ul class="sidebar-nav"><li><a href="principles.html">Principles</a></li><li><a href="modes.html">Three Modes</a></li><li><a href="pipeline.html">The Pipeline</a></li></ul></div>
+    <div class="sidebar-section"><div class="sidebar-section-label">Reference</div><ul class="sidebar-nav"><li><a href="skills.html">Skills Catalog</a></li><li><a href="vault.html">Thin Vault</a></li><li><a href="graphify.html">Graphify</a></li><li><a href="patterns.html">Patterns</a></li></ul></div>
+    <div class="sidebar-section"><div class="sidebar-section-label">In Practice</div><ul class="sidebar-nav"><li><a href="examples.html">Worked Examples</a></li><li><a href="anti-patterns.html" class="active">Anti-patterns &amp; FAQ</a></li></ul></div>
+  </aside>
+  <div class="sidebar-overlay" onclick="document.getElementById('sidebar').classList.remove('open')"></div>
+
+  <main class="content">
+    <article class="page">
+      <header class="hero">
+        <span class="hero-eyebrow">In Practice · 09</span>
+        <h1>The traps to watch for — and the answers to the usual questions.</h1>
+        <p class="lede">Every pipeline has known failure modes. These are the ones that bite first. Recognize them early; fix them cheap.</p>
+      </header>
+
+      <h2>Anti-patterns</h2>
+
+      <section>
+        <h3>1. Auto-creating component files in Standard mode</h3>
+        <p><strong>Symptom</strong>: <code>/design-slice</code> produces <code>components/X.md</code> and <code>contracts/Y.md</code> files in a Standard-mode project.</p>
+        <p><strong>Why it's bad</strong>: Thin Vault is the Standard default. Component files duplicate what code already shows; they drift; they're maintenance burden.</p>
+        <p><strong>Fix</strong>: tell Claude: "We're in Standard mode (thin vault). The design.md should reference code locations, not create separate component files." Verify <code>architecture/triage.md</code> shows <code>mode: Standard</code>.</p>
+      </section>
+
+      <section>
+        <h3>2. Skipping /critique because "the design is obvious"</h3>
+        <p><strong>Symptom</strong>: user or Claude wants to skip Critic to save time on a "trivial" slice.</p>
+        <p><strong>Why it's bad</strong>: "trivial" is where you stop watching. Critic catches the auth gap on the trivial endpoint that exposes data. Risk-tier gating is the correct mechanism for skipping — manual skipping on something medium-tier is how bugs ship.</p>
+        <p><strong>Fix</strong>: let <code>/slice</code> assign the risk tier. If tier is low AND no mandatory triggers (auth, contracts, data, multi-device, external integrations), Critic auto-skips. Medium/high always runs. When in doubt: run it. 5 minutes of Critic vs hours of debugging.</p>
+      </section>
+
+      <section>
+        <h3>3. Letting Claude bypass the pipeline without confirming</h3>
+        <p><strong>Symptom</strong>: user asks "fix this bug" and Claude jumps to editing code directly.</p>
+        <p><strong>Why it's bad</strong>: this is the "ditch the pipeline" failure. Discipline collapses, vault rots.</p>
+        <p><strong>Fix</strong>: the small auto-generated <code>./CLAUDE.md</code> (~20 lines) should have explicit rules: "ASK before editing without a slice." Verify it exists. If Claude still bypasses: ask explicitly "did you check for an active slice?" If the CLAUDE.md grew large over time: regenerate with <code>/triage --re-triage</code> — big CLAUDE.md gets skimmed.</p>
+      </section>
+
+      <section>
+        <h3>4. Treating the vault as documentation for new humans</h3>
+        <p><strong>Symptom</strong>: vault grows comprehensive component descriptions, architectural diagrams, "system overview" docs for hypothetical new readers.</p>
+        <p><strong>Why it's bad</strong>: that's not what the vault is for in Standard mode. It's the AI's project memory — decisions, risks, slice history. Documentation for humans is a different artifact (and probably best generated on demand from code).</p>
+        <p><strong>Fix</strong>: Principle 5. Review what's in the vault. If it's "what code does," delete it. If it's "why we decided X," keep it.</p>
+      </section>
+
+      <section>
+        <h3>5. Running /heavy-architect in Standard mode</h3>
+        <p><strong>Symptom</strong>: user wants "a real architecture" upfront, runs <code>/heavy-architect</code> in a Standard project.</p>
+        <p><strong>Why it's bad</strong>: produces human-authored architecture files (threat model, cost, NFRs) that a Standard project doesn't need. Adds maintenance burden without clear audit benefit.</p>
+        <p><strong>Fix</strong>: <code>/heavy-architect</code> checks mode and refuses if not Heavy. If you legitimately need it: <code>/triage --re-triage</code> to Heavy first.</p>
+      </section>
+
+      <section>
+        <h3>6. One slice for "the whole feature"</h3>
+        <p><strong>Symptom</strong>: a slice with 12 acceptance criteria and a 3-day estimate.</p>
+        <p><strong>Why it's bad</strong>: defeats the slice model. Mid-slice smoke gate can't work meaningfully, validation becomes fuzzy, reflection becomes "we built a lot" instead of targeted learning.</p>
+        <p><strong>Fix</strong>: split. Each slice ≤5 ACs, ≤1 day. If splitting produces a slice with no user-visible value, the "feature" was probably 3 features mashed together.</p>
+      </section>
+
+      <section>
+        <h3>7. Reflection as victory lap</h3>
+        <p><strong>Symptom</strong>: reflections that say "all ACs passed, design was correct, no issues."</p>
+        <p><strong>Why it's bad</strong>: teaches nothing. Next slice doesn't benefit. Critic calibration data isn't generated. <code>/critic-calibrate</code> has no patterns to mine.</p>
+        <p><strong>Fix</strong>: enforce honesty discipline. Reflections populate Validated / Corrected / Discovered / Deferred sections explicitly. If Discovered is empty across multiple slices: either you're not learning, or not capturing. Push harder.</p>
+      </section>
+
+      <section>
+        <h3>8. Drift-check disabled because it's "annoying"</h3>
+        <p><strong>Symptom</strong>: pre-commit hook disabled or bypassed with <code>--no-verify</code>.</p>
+        <p><strong>Why it's bad</strong>: drift compounds silently. Six months later the vault claims sendgrid; reality is resend.</p>
+        <p><strong>Fix</strong>: if the hook is too slow, use <code>--fast</code> mode (target &lt;1 second on thin vault). If too noisy, the vault probably has bad assumptions about code paths — fix the vault. Disabling the hook is rarely the right answer.</p>
+      </section>
+
+      <section>
+        <h3>9. Skipping /reflect because the slice "just worked"</h3>
+        <p><strong>Symptom</strong>: shipping a slice and jumping straight to the next without running <code>/reflect</code>.</p>
+        <p><strong>Why it's bad</strong>: bypasses auto-archive (milestone.md stale, <code>slices/</code> grows messy). No shippability catalog entry = no regression protection. No Critic calibration = misses don't improve the prompt. No lessons captured = next slice can't benefit.</p>
+        <p><strong>Fix</strong>: <code>/reflect</code> is the shortest skill for a reason — ~5 minutes. Don't skip. Even on trivial slices, capture "what we confirmed works" so it shows up in the shippability catalog.</p>
+      </section>
+
+      <section>
+        <h3>10. Forcing Critic on low-tier slices every time</h3>
+        <p><strong>Symptom</strong>: running <code>/critique --force</code> on CSS tweaks, docs changes, typo fixes.</p>
+        <p><strong>Why it's bad</strong>: Critic ceremony on trivial slices trains the user to hate the pipeline. Users start bypassing everything to escape unnecessary reviews.</p>
+        <p><strong>Fix</strong>: let the risk-tier mechanism work. Low tier + no triggers = skip. If you've genuinely changed something that warrants review, upgrade the tier in <code>/slice</code> rather than forcing after the fact.</p>
+      </section>
+
+      <h2>FAQ</h2>
+
+      <details>
+        <summary>How thin is the thin vault, really?</summary>
+        <p>For a 6-month Standard-mode project with ~30 slices, expect:</p>
+        <ul>
+          <li>~30 ADRs (decisions/)</li>
+          <li>~10–20 risks ever in the register (most retired by spike or validate)</li>
+          <li>~30 slice folders (7 files each: mission-brief + design + critique + build-log + validation + reflection + milestone)</li>
+          <li>~5 user-test files (B2C only)</li>
+          <li>1 shippability.md (grows by 1 entry per slice)</li>
+          <li>1 <code>./CLAUDE.md</code> at project root (~20 lines)</li>
+        </ul>
+        <p>Total: ~150–200 files, mostly small. Versus a comprehensive vault which can hit 300–500 files for the same project. Heavy mode adds human-authored files (threat model, requirements, NFRs, diagrams, actor narratives) — but the code-derived components/contracts/schemas are on-demand, not persistent.</p>
+      </details>
+
+      <details>
+        <summary>When do I switch from Minimal to Standard?</summary>
+        <p>When ANY of these become true:</p>
+        <ul>
+          <li>A real user (not you) will see the output</li>
+          <li>Multi-user data sharing</li>
+          <li>Auth that protects others' data</li>
+          <li>Code other people will maintain</li>
+        </ul>
+        <p>Run <code>/triage --re-triage</code>. Existing vault content is preserved; future slices use Standard-mode behavior (Critic runs, /user-test available, etc.).</p>
+      </details>
+
+      <details>
+        <summary>Can I use the original /spike alongside /risk-spike?</summary>
+        <p>Yes — they're separate skills with overlapping purpose. Original <code>/spike</code> runs after <code>/architect</code> (system-design pipeline timing). <code>/risk-spike</code> runs before any design (AI SDLC timing).</p>
+        <p>If you're in AI SDLC: use <code>/risk-spike</code>. If you're using the original system-design pipeline alongside: use the appropriate one for that pipeline's stage. Both can coexist — the skills have different names.</p>
+      </details>
+
+      <details>
+        <summary>What if I disagree with the Critic?</summary>
+        <p>Dispute it in <code>critique.md</code>. Each finding has a "Builder response" line — write your rationale. The Critic doesn't have veto power; the Builder owns the decision. But:</p>
+        <ul>
+          <li>Disputed findings should have specific rationale (not just "I disagree")</li>
+          <li>Track in <code>/reflect</code>'s Critic calibration whether reality validated you or the Critic</li>
+          <li>Pattern: Builder consistently overrides Critic on a dimension → run <code>/critic-calibrate</code> to tune the prompt</li>
+        </ul>
+      </details>
+
+      <details>
+        <summary>How do I know if I need /sync vs /drift-check?</summary>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Situation</th><th>Use</th></tr></thead>
+            <tbody>
+              <tr><td>Minimal or Standard mode</td><td><code>/drift-check</code> only</td></tr>
+              <tr><td>Heavy mode, pre-commit</td><td><code>/drift-check --fast</code></td></tr>
+              <tr><td>Heavy mode, periodic audit</td><td><code>/sync</code></td></tr>
+              <tr><td>Heavy mode, after major refactor</td><td><code>/sync</code></td></tr>
+              <tr><td>Heavy mode, drift-check found 10+ issues</td><td><code>/sync</code> (likely systematic drift; needs deeper reconciliation)</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </details>
+
+      <details>
+        <summary>Does /reflect REALLY need to run every slice?</summary>
+        <p>Yes. Skipping it is the #1 way the vault rots. Even if a slice felt routine, reflection captures what reality validated vs corrected — that's the data that makes the next slice better, the data that <code>/critic-calibrate</code> mines, and the shippability catalog entry that protects against regression. A 5-minute reflection saves hours later.</p>
+      </details>
+
+      <details>
+        <summary>Can I run /critique more than once per slice?</summary>
+        <p>Yes — useful when you change the design substantially in response to first critique. Re-running attacks the new design, not the old one. Don't loop infinitely; if critique-#3 is finding new blockers, the design is structurally wrong (consider re-running <code>/design-slice</code> from scratch or breaking the slice in two).</p>
+      </details>
+
+      <details>
+        <summary>How long should slices be?</summary>
+        <p>Target: ≤1 day of AI implementation work. If a slice would take longer, split. If splitting produces a slice with no user-visible value, the original "feature" was probably 2+ features.</p>
+        <p>For Heavy mode: 1–2 days is OK because per-slice overhead (critique + sign-offs + reproducible validation) is higher.</p>
+      </details>
+
+      <details>
+        <summary>What if the Critic missed something and we shipped a bug?</summary>
+        <p><code>/reflect</code> captures it in the "Missed by Critic" section — be specific ("Critic didn't flag EXIF orientation on iPhone HEIC uploads" beats "Critic missed something"). After ~10–20 slices, <code>/critic-calibrate</code> mines these entries for patterns and proposes prompt additions. Critic is fallible; the goal is to catch most things and learn from what was missed.</p>
+      </details>
+
+      <details>
+        <summary>My session died mid-slice. What now?</summary>
+        <p>Run <code>/status</code>. It reads the active slice's <code>milestone.md</code> and shows you:</p>
+        <ul>
+          <li>Current stage + next action (explicit, from frontmatter)</li>
+          <li>Last completed task</li>
+          <li>Files currently being edited</li>
+          <li>Specific next immediate step</li>
+        </ul>
+        <p>Then continue whatever was in progress. If mid-build-slice, continue <code>/build-slice</code> — it reads milestone + build-log to pick up at the exact task.</p>
+      </details>
+
+      <details>
+        <summary>Can I skip the pipeline for a quick fix?</summary>
+        <p>Allowed for: typos, single-line config tweaks, comment-only changes, adding a single test to an existing test file, string/copy updates, local variable renames.</p>
+        <p>Not allowed for: feature work, refactors, contract changes, multi-file edits, anything that changes behavior.</p>
+        <p>For borderline cases: ask Claude to log the bypass in <code>architecture/changelog.md</code> with date + reason + files touched. Creates a paper trail; periodic audits catch accumulating tech debt.</p>
+      </details>
+
+      <details>
+        <summary>How do I use this on an existing codebase?</summary>
+        <p>Use <code>/adopt</code> instead of <code>/triage</code>. It scans the codebase with graphify (so later skills are graph-aware), asks brownfield-specific questions (maturity, pain points, next feature, historical decisions), reverse-engineers an initial <code>concept.md</code>, captures historical ADRs for load-bearing decisions you can articulate, and generates brownfield-aware CLAUDE.md rules ("respect existing conventions, deviations need ADRs, refactors need slices, tests-first for bug fixes").</p>
+      </details>
+
+      <details>
+        <summary>Critic keeps missing the same category of issue. What do I do?</summary>
+        <p>That's the trigger for <code>/critic-calibrate</code>. It analyzes the "Missed by Critic" sections across recent reflections, classifies the misses into categories (platform quirks, concurrency, external API brittleness, security, etc.), and proposes targeted additions to <code>critique/SKILL.md</code> — with specific slice-reference examples. You review each proposal individually; accepted proposals are applied manually. Runs every 10–20 slices keep the Critic improving over time.</p>
+      </details>
+
+      <details>
+        <summary>What's the minimum viable version of this pipeline?</summary>
+        <p>Minimal mode, skipping everything skippable: <code>/triage MINIMAL → /discover → /slice → /design-slice → /build-slice → /validate-slice → /reflect → loop</code>. No Critic, no user-test, no heavy-architect, no sync. That's the floor — below it, you've left the pipeline entirely.</p>
+      </details>
+
+      <details>
+        <summary>Can Claude actually invoke Agents for the Critic, or is this theater?</summary>
+        <p>Real. <code>/critique</code> uses the Agent tool to spawn a separate agent with an adversarial prompt. The agent reads mission-brief + design + ADRs as fresh inputs (no carryover from the Builder's scratch pad) and produces findings. It's not a section in the same response — that would be self-review. The separation is what makes it work.</p>
+      </details>
+
+      <details>
+        <summary>Is this worth the ceremony?</summary>
+        <p>Honest answer: depends on stakes.</p>
+        <ul>
+          <li>Throwaway script: no. Minimal is probably still too much. Just write it.</li>
+          <li>Personal project with users: Minimal pays for itself usually by slice 3.</li>
+          <li>Real product work: Standard. The 4–6 hours per slice is offset by bugs not shipped and rework not done.</li>
+          <li>Compliance / regulated: Heavy is probably mandatory regardless.</li>
+        </ul>
+        <p>Run Standard for 3–4 slices before deciding. The ratio of ceremony to caught-mistakes usually pays itself back quickly once you have the rhythm.</p>
+      </details>
+
+      <nav class="page-nav" aria-label="Page navigation">
+        <a class="prev" href="examples.html">
+          <div class="page-nav-label">← Back</div>
+          <div class="page-nav-title">Worked Examples</div>
+        </a>
+        <a class="next" href="index.html">
+          <div class="page-nav-label">Back to start ↑</div>
+          <div class="page-nav-title">Introduction</div>
+        </a>
+      </nav>
+
+      <footer class="site-footer">
+        <p>AI SDLC — a hybrid spec-driven pipeline for AI implementers. See <a href="https://graphify.net/" target="_blank" rel="noopener">graphify.net</a> for the knowledge-graph layer.</p>
+        <p>Source: <code>C:\Users\sshub\ai_sdlc\</code></p>
+      </footer>
+    </article>
+  </main>
+</div>
+</body>
+</html>

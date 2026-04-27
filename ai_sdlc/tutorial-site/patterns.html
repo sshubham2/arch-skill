@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Patterns — AI SDLC</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<button class="mobile-menu-btn" aria-label="Open menu" onclick="document.getElementById('sidebar').classList.toggle('open')">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+</button>
+<div class="site-layout">
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand"><a href="index.html"><span class="brand-mark">AI SDLC</span></a><span class="brand-sub">Tutorial</span></div>
+    <div class="sidebar-section"><div class="sidebar-section-label">Getting Oriented</div><ul class="sidebar-nav"><li><a href="index.html">Introduction</a></li><li><a href="getting-started.html">Getting Started</a></li></ul></div>
+    <div class="sidebar-section"><div class="sidebar-section-label">Foundation</div><ul class="sidebar-nav"><li><a href="principles.html">Principles</a></li><li><a href="modes.html">Three Modes</a></li><li><a href="pipeline.html">The Pipeline</a></li></ul></div>
+    <div class="sidebar-section"><div class="sidebar-section-label">Reference</div><ul class="sidebar-nav"><li><a href="skills.html">Skills Catalog</a></li><li><a href="vault.html">Thin Vault</a></li><li><a href="graphify.html">Graphify</a></li><li><a href="patterns.html" class="active">Patterns</a></li></ul></div>
+    <div class="sidebar-section"><div class="sidebar-section-label">In Practice</div><ul class="sidebar-nav"><li><a href="examples.html">Worked Examples</a></li><li><a href="anti-patterns.html">Anti-patterns &amp; FAQ</a></li></ul></div>
+  </aside>
+  <div class="sidebar-overlay" onclick="document.getElementById('sidebar').classList.remove('open')"></div>
+
+  <main class="content">
+    <article class="page">
+      <header class="hero">
+        <span class="hero-eyebrow">Reference · 07</span>
+        <h1>Five patterns that thread through every mode.</h1>
+        <p class="lede">Each pattern is a concrete mechanism solving a specific AI failure mode — session death, spec rot, regression blindness, bypass-the-pipeline, and Critic misses.</p>
+      </header>
+
+      <div class="toc">
+        <h4>Five patterns</h4>
+        <ol>
+          <li><a href="#milestone">milestone.md — surviving session death</a></li>
+          <li><a href="#shippability">shippability.md — the regression catalog</a></li>
+          <li><a href="#critic-calibrate">critic-calibrate — Critic feedback loop</a></li>
+          <li><a href="#semantic-archive">Semantic archive retrieval — reaching across 150 slices</a></li>
+          <li><a href="#risk-tier">Risk-tier gating — no Critic on CSS tweaks</a></li>
+        </ol>
+      </div>
+
+      <h2 id="milestone">1. <code>milestone.md</code> — surviving session death</h2>
+
+      <p><strong>Problem</strong>: AI sessions are transient. Context windows fill up. Models get confused. Users need to clear state. The slice you were building halfway through doesn't come back for free.</p>
+
+      <p><strong>Mechanism</strong>: every slice has a <code>milestone.md</code> file updated by every skill at phase completion — and by <code>/build-slice</code> <em>continuously during build</em>. The file has explicit <code>stage</code> and <code>next-action</code> in frontmatter, plus a progress checkbox list and an "On resume" section.</p>
+
+      <p><strong>Shape</strong>:</p>
+
+<pre><code><span class="tok-comm">---
+slice: slice-023-add-receipt-upload
+stage: build
+updated: 2026-04-22
+next-action: complete remaining 2 build tasks, then /validate-slice
+risk-tier: medium
+critic-required: true
+---</span>
+
+<span class="tok-kw"># Milestone: slice-023 add-receipt-upload</span>
+
+<span class="tok-var">**Stage**</span>: build
+<span class="tok-var">**Next action**</span>: Complete task 4 (thumbnail) + task 5 (auth test), then /validate-slice
+<span class="tok-var">**Risk tier**</span>: medium (touches API + data model + auth)
+
+<span class="tok-kw">## Progress</span>
+- [x] /slice — 2026-04-21
+- [x] /design-slice — 2026-04-21
+- [x] /critique — 2026-04-22 — APPROVED-WITH-FIXES (B1, B2 addressed)
+- [ ] /build-slice — <span class="tok-str">in progress: 3/5 tasks complete</span>
+- [ ] /validate-slice
+- [ ] /reflect
+
+<span class="tok-kw">## On resume</span>
+- Last completed action: Task 3 — DB record (src/api/receipts.py)
+- Current work: Task 4 — thumbnail generation (not started)
+- Next immediate step: create src/services/thumbnail.py with
+  generate_thumbnail(image_bytes) using Pillow + pyheif</code></pre>
+
+      <p><strong>Why it works</strong>: when a session dies, the next session runs <code>/status</code>. <code>/status</code> reads <code>milestone.md</code> as the primary source — explicit <code>stage</code> from frontmatter, explicit next-action, explicit current work. No deriving from file existence. No guessing. Pick up exactly where you left off.</p>
+
+      <div class="callout callout-success">
+        <svg class="callout-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
+        <div class="callout-body">
+          <h4>Session-death-resilient</h4>
+          <p class="mb-0"><code>/build-slice</code> updates <code>milestone.md</code> after <em>each task</em> — not just at phase completion. Even mid-task session death loses at most one task's progress, not the whole slice.</p>
+        </div>
+      </div>
+
+      <h2 id="shippability">2. <code>shippability.md</code> — the regression catalog</h2>
+
+      <p><strong>Problem</strong>: <code>/validate-slice</code> checks the current slice's acceptance criteria. But nothing catches when <em>this</em> slice silently breaks what <em>past</em> slices established. Without a full CI pipeline, regressions go unnoticed.</p>
+
+      <p><strong>Mechanism</strong>: every completed slice contributes ONE critical-path test to <code>architecture/shippability.md</code>. <code>/validate-slice</code> runs the whole catalog at pre-finish. Any failure = regression = blocks the slice.</p>
+
+      <p><strong>Shape</strong>:</p>
+
+<pre><code><span class="tok-kw"># Shippability Catalog</span>
+
+Critical-path tests from every slice. <span class="tok-str">/validate-slice</span> runs these at pre-finish.
+
+| # | Slice                              | Critical path                                  | Command                                                   | Runtime |
+|---|------------------------------------|------------------------------------------------|-----------------------------------------------------------|---------|
+| 1 | slice-001-setup-database           | Migration rolls forward + backward             | <span class="tok-str">pytest tests/db/test_migrations.py::test_roundtrip</span> | ~2s     |
+| 2 | slice-003-add-receipt-upload       | HEIC upload with EXIF orientation preserved    | <span class="tok-str">bash tests/e2e/upload_heic.sh</span>                    | ~5s     |
+| 3 | slice-008-enable-sync              | 2-device sync converges within 10s             | <span class="tok-str">bash tests/multi-device/sync_converge.sh</span>          | ~30s    |
+...</code></pre>
+
+      <p><strong>Rules for entries</strong>:</p>
+
+      <ul>
+        <li><strong>One line per slice</strong> describing the critical path (e.g., "POST /receipts HEIC with EXIF preserved")</li>
+        <li><strong>Runnable command</strong> — must work as-is from project root</li>
+        <li><strong>Target runtime &lt; 10s per entry</strong> (catalog runtime compounds)</li>
+        <li><strong>Pointer, not test code</strong> — the test lives in the codebase; the catalog is an index</li>
+      </ul>
+
+      <p><strong>Why this works</strong>: in a project with 50 slices, the catalog becomes a 50-entry smoke suite. Each entry is the ONE check that would fail first if its slice regresses. Running the whole catalog takes ~2 minutes — catches the common regressions without needing a full CI pipeline.</p>
+
+      <p><strong>Integration with /repro</strong>: bug-fix slices go through <code>/repro</code> first — which writes a failing test, adds it to shippability.md, then hands off to <code>/slice "fix ..."</code>. Once fixed, the bug can never silently come back.</p>
+
+      <h2 id="critic-calibrate">3. <code>/critic-calibrate</code> — the Critic feedback loop</h2>
+
+      <p><strong>Problem</strong>: the Critic persona catches many design flaws, but it has blind spots. "Missed by Critic" entries accumulate in <code>/reflect</code>'s calibration section. Left manual, they pile up without improving the Critic prompt.</p>
+
+      <p><strong>Mechanism</strong>: <code>/critic-calibrate</code> is a meta-skill that runs every 10–20 slices. It reads the "Missed by Critic" entries across recent reflections, classifies them into categories (platform quirks, concurrency, external API brittleness, UX edge cases, performance, security), and <strong>proposes targeted prompt additions</strong> for <code>critique/SKILL.md</code>. Human reviews each proposal individually.</p>
+
+      <p><strong>Example output</strong>:</p>
+
+      <div class="card">
+        <p><strong>Pattern analysis across last 15 reflections:</strong></p>
+        <div class="table-wrap" style="margin-top: 0;">
+          <table>
+            <thead><tr><th>Category</th><th>Missed N</th><th>Example slices</th></tr></thead>
+            <tbody>
+              <tr><td>Platform-specific quirks</td><td>7</td><td>023 (EXIF), 031 (Android FileProvider), 042 (Safari quota)</td></tr>
+              <tr><td>Concurrency</td><td>4</td><td>019 (race on upload), 028 (stale read)</td></tr>
+              <tr><td>External API brittleness</td><td>3</td><td>015 (Stripe), 034 (OAuth rotation)</td></tr>
+              <tr><td>Data migration</td><td>2</td><td>007, 041</td></tr>
+              <tr><td>Security</td><td>0</td><td>—</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p style="margin-top: var(--space-4);"><strong>Proposal 1</strong>: Add specificity to "Missing edge cases" dimension — include iOS file handling (EXIF orientation, HEIC variants), Android storage-access-framework + FileProvider, Safari localStorage quotas.</p>
+        <p><strong>Proposal 2</strong>: New dedicated dimension: "Concurrency — race conditions, stale-read-after-write, lock ordering."</p>
+        <p class="small muted mb-0">User reviews each proposal. Accept / modify / reject individually. Accepted = user edits <code>critique/SKILL.md</code> manually. Never auto-applied.</p>
+      </div>
+
+      <p><strong>Why never auto-applies</strong>: prompt changes are load-bearing. An auto-edit loop going wrong propagates to every future slice. Human review is the cheap safety. Effectiveness tracked in <code>critic-calibration-log.md</code> — next run measures whether accepted proposals actually reduced misses in those categories.</p>
+
+      <h2 id="semantic-archive">4. Semantic archive retrieval — reaching across 150 slices</h2>
+
+      <p><strong>Problem</strong>: at project-year-2, the archive has 150+ slice folders. A lesson learned in slice-008 might be relevant to the design of slice-108. <code>_index.md</code>'s "Aggregated lessons" section only holds recent-10. The archival knowledge leaks away.</p>
+
+      <p><strong>Mechanism</strong>: graphify indexes <code>slices/archive/</code> by default. <code>/design-slice</code> and <code>/critique</code> both run semantic queries against the archive as part of input gathering.</p>
+
+      <p><strong>Usage</strong>:</p>
+
+<pre><code><span class="tok-comm"># In /design-slice Step 0, before writing any design</span>
+<span class="tok-kw">graphify query</span> <span class="tok-str">"past lessons about &lt;topic of current slice&gt;"</span>
+<span class="tok-comm"># → surfaces slice-023's EXIF lesson even when designing slice-108</span>
+
+<span class="tok-kw">graphify query</span> <span class="tok-str">"past slices that touched &lt;relevant-area&gt;"</span>
+
+<span class="tok-comm"># If a match is directly relevant, fetch the specific reflection</span>
+<span class="tok-kw">cat</span> <span class="tok-path">architecture/slices/archive/slice-023-receipt-heic/reflection.md</span></code></pre>
+
+      <p><strong>Why this is a pattern, not a skill</strong>: the graphify capability already exists. We just thread the usage into the skills that need it. <code>_index.md</code> covers recent context (in-context, free). Semantic query covers deep archive (on-demand, ~1.7k tokens). Use both.</p>
+
+      <div class="pull-quote">
+        _index.md = recent context. graphify query = deep archive retrieval.
+      </div>
+
+      <h2 id="risk-tier">5. Risk-tier gating — no Critic on CSS tweaks</h2>
+
+      <p><strong>Problem</strong>: running <code>/critique</code> on a pure CSS change is ceremony theater. Users abandon the pipeline when every trivial change triggers the full flow.</p>
+
+      <p><strong>Mechanism</strong>: <code>/slice</code> assigns each slice a <strong>risk tier</strong> — low, medium, or high — and a <code>critic-required</code> flag. <code>/critique</code> reads both and decides whether to run.</p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Mode</th><th>Risk tier</th><th>critic-required</th><th>Action</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Heavy</td><td>any</td><td>any</td><td><strong>Always run + sign-off</strong></td></tr>
+            <tr><td>Standard</td><td>medium / high</td><td>any</td><td>Always run</td></tr>
+            <tr><td>Standard</td><td>low</td><td>true</td><td>Run (mandatory triggers detected)</td></tr>
+            <tr><td>Standard</td><td>low</td><td>false</td><td><strong>Skip</strong> with message</td></tr>
+            <tr><td>Minimal</td><td>medium / high</td><td>any</td><td>Run (no sign-off)</td></tr>
+            <tr><td>Minimal</td><td>low</td><td>false</td><td>Skip</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p><strong>Mandatory triggers</strong> (override tier — run even on low-tier slices):</p>
+
+      <ul>
+        <li>auth / authz / permissions / login / tokens / sessions</li>
+        <li>new API contracts or endpoint shapes</li>
+        <li>data model changes / migrations / schema</li>
+        <li>multi-device / multi-user / sync / sharing / collaboration</li>
+        <li>external integrations (OAuth, payment gateways, third-party API)</li>
+        <li>security-sensitive paths</li>
+      </ul>
+
+      <p><code>/slice</code> scans the mission brief for these keywords and sets <code>critic-required: true</code> if any match. If scope expands during <code>/design-slice</code> and now touches a trigger, that skill upgrades the flag and warns the user.</p>
+
+      <p><strong>Override</strong>: <code>/critique --force</code> runs regardless of tier.</p>
+
+      <div class="callout">
+        <svg class="callout-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+        <div class="callout-body">
+          <h4>When skipping</h4>
+          <p class="mb-0">Skip message: <em>"Slice tier is low and no mandatory triggers detected. Skipping /critique — Builder self-review applies. Re-run with /critique --force if you want Critic anyway."</em> <code>milestone.md</code> records "skipped (risk-tier=low)". Never silently skip.</p>
+        </div>
+      </div>
+
+      <nav class="page-nav" aria-label="Page navigation">
+        <a class="prev" href="graphify.html">
+          <div class="page-nav-label">← Back</div>
+          <div class="page-nav-title">Graphify</div>
+        </a>
+        <a class="next" href="examples.html">
+          <div class="page-nav-label">Next →</div>
+          <div class="page-nav-title">Worked Examples</div>
+        </a>
+      </nav>
+    </article>
+  </main>
+</div>
+</body>
+</html>

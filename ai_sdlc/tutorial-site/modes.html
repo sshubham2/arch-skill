@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Three Modes — AI SDLC</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<button class="mobile-menu-btn" aria-label="Open menu" onclick="document.getElementById('sidebar').classList.toggle('open')">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+</button>
+<div class="site-layout">
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand"><a href="index.html"><span class="brand-mark">AI SDLC</span></a><span class="brand-sub">Tutorial</span></div>
+    <div class="sidebar-section"><div class="sidebar-section-label">Getting Oriented</div><ul class="sidebar-nav"><li><a href="index.html">Introduction</a></li><li><a href="getting-started.html">Getting Started</a></li></ul></div>
+    <div class="sidebar-section"><div class="sidebar-section-label">Foundation</div><ul class="sidebar-nav"><li><a href="principles.html">Principles</a></li><li><a href="modes.html" class="active">Three Modes</a></li><li><a href="pipeline.html">The Pipeline</a></li></ul></div>
+    <div class="sidebar-section"><div class="sidebar-section-label">Reference</div><ul class="sidebar-nav"><li><a href="skills.html">Skills Catalog</a></li><li><a href="vault.html">Thin Vault</a></li><li><a href="graphify.html">Graphify</a></li><li><a href="patterns.html">Patterns</a></li></ul></div>
+    <div class="sidebar-section"><div class="sidebar-section-label">In Practice</div><ul class="sidebar-nav"><li><a href="examples.html">Worked Examples</a></li><li><a href="anti-patterns.html">Anti-patterns &amp; FAQ</a></li></ul></div>
+  </aside>
+  <div class="sidebar-overlay" onclick="document.getElementById('sidebar').classList.remove('open')"></div>
+
+  <main class="content">
+    <article class="page">
+      <header class="hero">
+        <span class="hero-eyebrow">Foundation · 02</span>
+        <h1>One pipeline shape doesn't fit all projects.</h1>
+        <p class="lede">Three modes calibrate ceremony to stakes. <code>/triage</code> picks the right one by asking five questions; you can also pre-declare with <code>/triage MINIMAL</code>, <code>/triage STANDARD</code>, or <code>/triage HEAVY</code>.</p>
+      </header>
+
+      <h2>At a glance</h2>
+
+      <div class="mode-hero">
+        <div class="mode-card minimal">
+          <h3><span class="mode-dot"></span>Minimal</h3>
+          <p><strong>For</strong>: solo dev, MVP, exploration, one-off scripts.</p>
+          <dl>
+            <dt>Pipeline</dt>
+            <dd>/triage → /discover → /slice → /design-slice → /build-slice → /validate-slice → /reflect → loop</dd>
+            <dt>Skips</dt>
+            <dd>/critique, /user-test, /heavy-architect, /sync</dd>
+            <dt>Vault</dt>
+            <dd>Thin (triage, concept, decisions, risks, slices)</dd>
+            <dt>Ceremony</dt>
+            <dd>~3–4 hours per slice</dd>
+          </dl>
+        </div>
+
+        <div class="mode-card standard">
+          <h3><span class="mode-dot"></span>Standard</h3>
+          <p><strong>For</strong>: B2C, small teams, product work. The default.</p>
+          <dl>
+            <dt>Pipeline</dt>
+            <dd>Full loop: /triage → /discover → /risk-spike (if HIGH) → /user-test (if B2C) → /slice → /design-slice → /critique → /build-slice → /validate-slice → /reflect</dd>
+            <dt>Maintenance</dt>
+            <dd>/drift-check pre-commit, /reduce when complexity grows</dd>
+            <dt>Vault</dt>
+            <dd>Thin</dd>
+            <dt>Ceremony</dt>
+            <dd>~4–6 hours per slice</dd>
+          </dl>
+        </div>
+
+        <div class="mode-card heavy">
+          <h3><span class="mode-dot"></span>Heavy</h3>
+          <p><strong>For</strong>: HIPAA, PCI, SOC2, GDPR, regulated, audit-grade.</p>
+          <dl>
+            <dt>Pipeline</dt>
+            <dd>Standard loop + /heavy-architect before slicing + mandatory /critique with human sign-off + reproducible /validate-slice + signed commits</dd>
+            <dt>Maintenance</dt>
+            <dd>/drift-check, /sync (every 5–10 slices), /reduce (mandatory every 5 slices)</dd>
+            <dt>Vault</dt>
+            <dd>Thin core + human-authored (threat model, NFRs, cost, diagrams, actors). Code-derived views (components, contracts, schemas) generated on-demand by /sync before audits.</dd>
+            <dt>Ceremony</dt>
+            <dd>~6–8 hours per slice</dd>
+          </dl>
+        </div>
+      </div>
+
+      <h2>Comparison</h2>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Aspect</th>
+              <th><span class="badge badge-mode-min">Minimal</span></th>
+              <th><span class="badge badge-mode-std">Standard</span></th>
+              <th><span class="badge badge-mode-heavy">Heavy</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><code>/critique</code></td><td>Optional; skip for trivial</td><td>Default; runs on slices &gt; low tier</td><td>Mandatory + human sign-off</td></tr>
+            <tr><td><code>/user-test</code></td><td>Skip</td><td>Before first B2C slice</td><td>Required for user-facing flows</td></tr>
+            <tr><td><code>/risk-spike</code></td><td>On demand</td><td>Run for HIGH risks before design</td><td>Run for <em>all</em> HIGH risks upfront</td></tr>
+            <tr><td>Upfront architecture</td><td>None</td><td>None (per-slice only)</td><td><code>/heavy-architect</code> runs first</td></tr>
+            <tr><td>Vault scope</td><td>Thin</td><td>Thin</td><td>Thin + human-authored files; derived views via /sync</td></tr>
+            <tr><td><code>/drift-check</code></td><td>Manual</td><td>Pre-commit hook</td><td>Pre-commit hook</td></tr>
+            <tr><td><code>/sync</code></td><td>N/A</td><td>N/A</td><td>Every 5–10 slices + before audits</td></tr>
+            <tr><td><code>/reduce</code></td><td>When complexity grows</td><td>When complexity grows</td><td>Mandatory every 5 slices</td></tr>
+            <tr><td>Shippability catalog</td><td>Optional</td><td>Required</td><td>Required + signed</td></tr>
+            <tr><td>Commit style</td><td>Informal OK</td><td><code>/commit-slice</code> generates</td><td><code>/commit-slice</code> + sign-off + compliance references</td></tr>
+            <tr><td>Validation evidence</td><td>Screenshots OK</td><td>Reproducible commands</td><td>Timestamped + QA sign-off</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2>Picking the mode</h2>
+
+      <p><code>/triage</code> asks five questions and derives the mode:</p>
+
+      <div class="walkthrough">
+        <div class="walkthrough-step">
+          <div class="walkthrough-num">1</div>
+          <div class="walkthrough-body">
+            <h4>What are you building, in one sentence?</h4>
+            <p>Signals domain + scope. Keeps the rest of the conversation anchored.</p>
+          </div>
+        </div>
+        <div class="walkthrough-step">
+          <div class="walkthrough-num">2</div>
+          <div class="walkthrough-body">
+            <h4>Who uses this? (Internal / B2B / B2C / mixed)</h4>
+            <p>Drives <code>/user-test</code> relevance and the default ceremony level.</p>
+          </div>
+        </div>
+        <div class="walkthrough-step">
+          <div class="walkthrough-num">3</div>
+          <div class="walkthrough-body">
+            <h4>What's the biggest unknown?</h4>
+            <p>Domain, tech, users, scale, integration, or something else — feeds the initial risk register.</p>
+          </div>
+        </div>
+        <div class="walkthrough-step">
+          <div class="walkthrough-num">4</div>
+          <div class="walkthrough-body">
+            <h4>Compliance constraints? (None / light / heavy)</h4>
+            <p>Heavy (HIPAA, PCI, SOC2, etc.) triggers Heavy mode regardless of team size.</p>
+          </div>
+        </div>
+        <div class="walkthrough-step">
+          <div class="walkthrough-num">5</div>
+          <div class="walkthrough-body">
+            <h4>Team size and timeline?</h4>
+            <p>Team &gt;5 tends toward Heavy. Solo + MVP tends toward Minimal. Everything in between is Standard.</p>
+          </div>
+        </div>
+      </div>
+
+      <h2>Mode selection heuristics</h2>
+
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Mode</th><th>Triggering conditions</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Heavy</strong></td><td>Compliance-heavy <em>OR</em> team &gt;5 <em>OR</em> long-lived enterprise <em>OR</em> public API with external consumers</td></tr>
+            <tr><td><strong>Minimal</strong></td><td>Solo dev <em>AND</em> (MVP <em>OR</em> exploration <em>OR</em> one-off)</td></tr>
+            <tr><td><strong>Standard</strong></td><td>Everything else (the default)</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="callout">
+        <svg class="callout-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+        <div class="callout-body">
+          <h4>When in doubt</h4>
+          <p class="mb-0">Pick <strong>Standard</strong>. If a real user will ever see the output, pick Standard. Upgrade to Heavy only when a specific regulation or external SLA forces it. Downgrade to Minimal only when the pipeline's cost exceeds the project's cost.</p>
+        </div>
+      </div>
+
+      <h2>Changing modes mid-project</h2>
+
+      <p>Projects change. <code>/triage --re-triage</code> updates mode. Existing vault content is preserved; <code>triage.md</code> gets a new section recording the mode change rationale.</p>
+
+      <p>Common transitions:</p>
+
+      <ul>
+        <li><strong>Minimal → Standard</strong>: a user-facing UI emerges, or a second dev joins, or you realize the tool is going to production.</li>
+        <li><strong>Standard → Heavy</strong>: a compliance or regulatory requirement surfaces mid-build.</li>
+        <li><strong>Heavy → Standard</strong>: unusual but valid when a compliance burden is lifted.</li>
+      </ul>
+
+      <div class="callout callout-warn">
+        <svg class="callout-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        <div class="callout-body">
+          <h4>Mode ≠ escape hatch</h4>
+          <p class="mb-0">Don't downgrade to Minimal to "move faster" on a project that really needs Standard. The discipline exists because the failure modes it prevents are real. If Standard feels like too much friction, the honest fix is: fewer slices (make them bigger), or accept that some projects need ceremony.</p>
+        </div>
+      </div>
+
+      <nav class="page-nav" aria-label="Page navigation">
+        <a class="prev" href="principles.html">
+          <div class="page-nav-label">← Back</div>
+          <div class="page-nav-title">Principles</div>
+        </a>
+        <a class="next" href="pipeline.html">
+          <div class="page-nav-label">Next →</div>
+          <div class="page-nav-title">The Pipeline</div>
+        </a>
+      </nav>
+    </article>
+  </main>
+</div>
+</body>
+</html>

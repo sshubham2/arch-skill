@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Graphify Integration — AI SDLC</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<button class="mobile-menu-btn" aria-label="Open menu" onclick="document.getElementById('sidebar').classList.toggle('open')">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+</button>
+<div class="site-layout">
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand"><a href="index.html"><span class="brand-mark">AI SDLC</span></a><span class="brand-sub">Tutorial</span></div>
+    <div class="sidebar-section"><div class="sidebar-section-label">Getting Oriented</div><ul class="sidebar-nav"><li><a href="index.html">Introduction</a></li><li><a href="getting-started.html">Getting Started</a></li></ul></div>
+    <div class="sidebar-section"><div class="sidebar-section-label">Foundation</div><ul class="sidebar-nav"><li><a href="principles.html">Principles</a></li><li><a href="modes.html">Three Modes</a></li><li><a href="pipeline.html">The Pipeline</a></li></ul></div>
+    <div class="sidebar-section"><div class="sidebar-section-label">Reference</div><ul class="sidebar-nav"><li><a href="skills.html">Skills Catalog</a></li><li><a href="vault.html">Thin Vault</a></li><li><a href="graphify.html" class="active">Graphify</a></li><li><a href="patterns.html">Patterns</a></li></ul></div>
+    <div class="sidebar-section"><div class="sidebar-section-label">In Practice</div><ul class="sidebar-nav"><li><a href="examples.html">Worked Examples</a></li><li><a href="anti-patterns.html">Anti-patterns &amp; FAQ</a></li></ul></div>
+  </aside>
+  <div class="sidebar-overlay" onclick="document.getElementById('sidebar').classList.remove('open')"></div>
+
+  <main class="content">
+    <article class="page">
+      <header class="hero">
+        <span class="hero-eyebrow">Reference · 06</span>
+        <h1>A structural index over code, vault, and external references.</h1>
+        <p class="lede">Graphify turns the whole project into a queryable multi-modal knowledge graph. Every skill queries the graph instead of scanning files — roughly 71.5× fewer tokens per query on mixed corpora.</p>
+      </header>
+
+      <div class="stat-row">
+        <div class="stat"><div class="stat-value">71.5×</div><div class="stat-label">Fewer tokens / query</div></div>
+        <div class="stat"><div class="stat-value">25</div><div class="stat-label">Languages supported</div></div>
+        <div class="stat"><div class="stat-value">6</div><div class="stat-label">Input modalities</div></div>
+        <div class="stat"><div class="stat-value">Zero</div><div class="stat-label">Telemetry; local-first</div></div>
+      </div>
+
+      <h2>What graphify provides</h2>
+
+      <h3>1. Multi-modal graph building</h3>
+
+      <p>Graphify builds a unified AST + semantic graph from <strong>code + docs + papers + images + video/audio</strong>. Inputs:</p>
+
+      <ul>
+        <li><strong>Code</strong> (25 languages via tree-sitter): Python, JS/TS, Go, Rust, Java, C/C++, Ruby, C#, Kotlin, Scala, PHP, Swift, Lua, Dart, Vue, Svelte, and more</li>
+        <li><strong>Docs</strong>: Markdown, HTML, reStructuredText, plaintext</li>
+        <li><strong>Office</strong>: .docx, .xlsx (converted to markdown)</li>
+        <li><strong>Papers</strong>: PDF with citation mining</li>
+        <li><strong>Images</strong>: PNG/JPG/WebP/GIF via vision models</li>
+        <li><strong>Video/audio</strong>: MP4/MOV/MKV/MP3/WAV transcribed locally with faster-whisper</li>
+      </ul>
+
+      <p>Rationale comments (<code># WHY:</code>, <code># NOTE:</code>, <code># IMPORTANT:</code>, <code># HACK:</code>) are captured as graph edges — which aligns with this pipeline's "why lives in vault, what lives in code" philosophy. Even the "why" scattered in code becomes queryable.</p>
+
+      <h3>2. Query modes</h3>
+
+<pre><code><span class="tok-kw">graphify query</span> <span class="tok-str">"what connects attention to optimizer?"</span>   <span class="tok-comm"># natural-language BFS</span>
+<span class="tok-kw">graphify query</span> <span class="tok-str">"..."</span> <span class="tok-var">--dfs</span>                             <span class="tok-comm"># path tracing</span>
+<span class="tok-kw">graphify query</span> <span class="tok-str">"..."</span> <span class="tok-var">--budget 1500</span>                    <span class="tok-comm"># token limit</span>
+<span class="tok-kw">graphify path</span> <span class="tok-str">"NodeA"</span> <span class="tok-str">"NodeB"</span>                        <span class="tok-comm"># shortest path</span>
+<span class="tok-kw">graphify explain</span> <span class="tok-str">"NodeName"</span>                           <span class="tok-comm"># plain-language explanation</span></code></pre>
+
+      <p>Natural-language queries beat keyword grep for conceptual questions. "What depends on the auth service?" or "Which slices touched payment?" — graphify answers structurally.</p>
+
+      <h3>3. The PreToolUse hook (the always-on part)</h3>
+
+      <p>This is where most of the leverage comes from. When graphify is installed:</p>
+
+      <blockquote>
+        <p>Every Glob / Grep call Claude Code makes is intercepted. If a graph exists, the hook injects a notification redirecting Claude to read <code>GRAPH_REPORT.md</code> first — a one-page digest of god nodes, communities, and surprising connections — before scanning raw files.</p>
+      </blockquote>
+
+      <p>This happens transparently in every session. Nothing to remember. Structure-aware search becomes the default.</p>
+
+      <h3>4. Edge confidence</h3>
+
+      <p>Graph edges are tagged:</p>
+
+      <dl class="term-list">
+        <dt>EXTRACTED</dt><dd>Found directly in source (confidence 1.0)</dd>
+        <dt>INFERRED</dt><dd>Reasonable inference with confidence score (0.0–1.0)</dd>
+        <dt>AMBIGUOUS</dt><dd>Flagged for human review</dd>
+      </dl>
+
+      <p>The Critic persona uses these: INFERRED edges with low confidence are design assumptions to challenge. If the design depends on a weak edge, the Critic flags it.</p>
+
+      <h3>5. Content enrichment via /discover</h3>
+
+<pre><code><span class="tok-kw">graphify add</span> <span class="tok-path">https://arxiv.org/abs/2405.12345</span>       <span class="tok-comm"># research paper</span>
+<span class="tok-kw">graphify add</span> <span class="tok-path">https://docs.company.internal/arch</span>     <span class="tok-comm"># internal design doc</span>
+<span class="tok-kw">graphify add</span> <span class="tok-path">./interviews/stakeholder-1.mp4</span>         <span class="tok-comm"># interview transcribed locally</span>
+<span class="tok-kw">graphify add</span> <span class="tok-path">https://stripe.com/docs/api</span>            <span class="tok-comm"># external API reference</span></code></pre>
+
+      <p><code>/discover</code> offers to add these during project opening. Everything becomes a graph node. Queries then connect "our payment service" to "Stripe pagination patterns from the docs we added."</p>
+
+      <h2>Install &amp; setup</h2>
+
+      <p><code>/triage</code> and <code>/adopt</code> offer to install graphify's integration when they open a project. To do it manually:</p>
+
+<pre><code><span class="tok-comm"># One-time base install</span>
+<span class="tok-kw">pip install</span> graphify
+graphify install                   <span class="tok-comm"># registers skill at ~/.claude/skills/graphify/</span>
+
+<span class="tok-comm"># Per-project integration</span>
+<span class="tok-kw">cd</span> your-project/
+graphify claude install            <span class="tok-comm"># CLAUDE.md + PreToolUse hook</span>
+graphify hook install              <span class="tok-comm"># git post-commit + post-checkout hooks</span>
+graphify .                         <span class="tok-comm"># initial graph build</span>
+
+<span class="tok-comm"># Commit the graph so teammates inherit it</span>
+<span class="tok-kw">git add</span> graphify-out/
+<span class="tok-kw">git commit</span> -m <span class="tok-str">"chore: add graphify knowledge graph"</span></code></pre>
+
+      <p>After setup, the graph stays fresh automatically — post-commit runs the AST pass instantly (no LLM cost); post-checkout ditto. Doc changes notify you to run <code>graphify . --update</code> for semantic re-extraction.</p>
+
+      <h2>Per-skill usage</h2>
+
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Skill</th><th>Graphify usage</th></tr></thead>
+          <tbody>
+            <tr><td><code>/triage</code></td><td>Installs hooks + builds initial graph after vault skeleton</td></tr>
+            <tr><td><code>/adopt</code></td><td>Builds initial graph from existing code; uses graph to reverse-engineer concept.md and identify modules</td></tr>
+            <tr><td><code>/discover</code></td><td>Adds external references (<code>graphify add</code>); queries existing graph</td></tr>
+            <tr><td><code>/risk-spike</code></td><td><code>graphify query "what uses &lt;risky-module&gt;"</code> before designing the spike</td></tr>
+            <tr><td><code>/slice</code></td><td><code>graphify query</code> for related past slices; <code>graphify path</code> for blast radius</td></tr>
+            <tr><td><code>/design-slice</code></td><td><code>graphify explain &lt;module&gt;</code> + <code>graphify path A B</code> before writing design</td></tr>
+            <tr><td><code>/critique</code></td><td>Flags INFERRED / AMBIGUOUS edges the design depends on</td></tr>
+            <tr><td><code>/build-slice</code></td><td>In plan mode: <code>graphify path</code> for blast radius before editing files</td></tr>
+            <tr><td><code>/reflect</code></td><td>Refresh graph after slice ships (<code>graphify . --update</code>)</td></tr>
+            <tr><td><code>/drift-check</code></td><td>Graph-based existence / dependency checks instead of file reads</td></tr>
+            <tr><td><code>/heavy-architect</code></td><td>Auto-discovers components from graph structure in brownfield projects</td></tr>
+            <tr><td><code>/sync</code></td><td>Uses <code>--mode deep</code> to extract rationale comments as edges</td></tr>
+            <tr><td><code>/reduce</code></td><td>God-node detection + orphan detection + layer-cake paths</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2>Semantic archive retrieval — solving the slice-108 problem</h2>
+
+      <p>As projects cross ~30 slices, <code>_index.md</code>'s "Recent 10" and "Aggregated lessons" sections can only capture nearby history. A lesson learned in slice-008 might be relevant when designing slice-108, but it's no longer in the index.</p>
+
+      <p>Graphify solves this without new tooling — archived reflections are already in the graph (it traverses <code>slices/archive/</code> by default). Just query semantically:</p>
+
+<pre><code><span class="tok-comm"># When designing slice-108 that touches image handling</span>
+<span class="tok-kw">graphify query</span> <span class="tok-str">"past lessons about image handling"</span>
+<span class="tok-comm"># → surfaces slice-023's EXIF orientation lesson,</span>
+<span class="tok-comm">#   slice-045's HEIC edge cases, etc.</span>
+
+<span class="tok-comm"># When critiquing a design touching auth</span>
+<span class="tok-kw">graphify query</span> <span class="tok-str">"past misses in auth-related slices"</span>
+
+<span class="tok-comm"># Before spiking a new integration</span>
+<span class="tok-kw">graphify query</span> <span class="tok-str">"past spikes with OAuth scopes"</span></code></pre>
+
+      <p>This is a usage pattern, not a new command. <code>/design-slice</code> and <code>/critique</code> both run semantic queries as part of Step 0 / input gathering. See <a href="patterns.html">Patterns</a> for how this threads through.</p>
+
+      <div class="callout callout-info">
+        <svg class="callout-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+        <div class="callout-body">
+          <h4>_index.md vs graphify query</h4>
+          <p class="mb-0"><strong>_index.md</strong> = recent context, in-context (free to read).<br/>
+          <strong>graphify query</strong> = deep archive retrieval, on-demand (~1.7k tokens per query).<br/>
+          Use both. The index catches what's nearby; the query catches what's semantic.</p>
+        </div>
+      </div>
+
+      <h2>Privacy &amp; local-first</h2>
+
+      <p>Graphify performs no telemetry. Runs locally. The only outbound network call is the semantic-extraction step, which uses your own configured AI model API key — and only semantic <em>descriptions</em> of documents are transmitted, never raw source code. Video/audio transcription happens locally with faster-whisper.</p>
+
+      <h2>Where to read more</h2>
+
+      <ul>
+        <li><a href="https://graphify.net/" target="_blank" rel="noopener">graphify.net</a> — project home</li>
+        <li><a href="https://graphify.net/knowledge-graph-for-ai-coding-assistants.html" target="_blank" rel="noopener">Knowledge graphs for AI coding assistants</a></li>
+        <li><a href="https://graphify.net/graphify-claude-code-integration.html" target="_blank" rel="noopener">Graphify + Claude Code integration</a></li>
+        <li><a href="https://github.com/safishamsi/graphify" target="_blank" rel="noopener">GitHub: safishamsi/graphify</a></li>
+      </ul>
+
+      <nav class="page-nav" aria-label="Page navigation">
+        <a class="prev" href="vault.html">
+          <div class="page-nav-label">← Back</div>
+          <div class="page-nav-title">Thin Vault</div>
+        </a>
+        <a class="next" href="patterns.html">
+          <div class="page-nav-label">Next →</div>
+          <div class="page-nav-title">Patterns</div>
+        </a>
+      </nav>
+    </article>
+  </main>
+</div>
+</body>
+</html>
